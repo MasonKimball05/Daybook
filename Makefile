@@ -10,7 +10,9 @@ APP   := $(CACHE)/Daybook.app
 # list what Daybook needs under it.
 SIGN  := $(or $(shell security find-identity -v -p codesigning | awk '/"Developer ID Application/ {print $$2; exit}'),$(shell security find-identity -v -p codesigning | awk '/"Apple Development/ {print $$2; exit}'),-)
 
-.PHONY: test app install icon ipa clean
+.PHONY: test app install icon ipa clean web-test web-agent web-agent-remove
+
+AGENT := $(HOME)/Library/LaunchAgents/com.masonkimball.daybook-web-push.plist
 
 test:
 	swift test --scratch-path $(BUILD)
@@ -55,3 +57,21 @@ ipa:
 
 clean:
 	rm -rf $(CACHE)
+
+# The desktop page (web/, a separate Go module).
+web-test:
+	cd web && go vet ./... && go test ./...
+
+# Pushes today.json and week.md to the desktop page whenever Daybook writes them.
+# Put the token in the Keychain first (see Tools/push-web.sh).
+web-agent:
+	mkdir -p $(HOME)/Library/LaunchAgents
+	sed -e 's|__SCRIPT__|$(CURDIR)/Tools/push-web.sh|' -e 's|__HOME__|$(HOME)|g' \
+		Tools/com.masonkimball.daybook-web-push.plist > $(AGENT)
+	-launchctl bootout gui/$$(id -u) $(AGENT) 2>/dev/null
+	launchctl bootstrap gui/$$(id -u) $(AGENT)
+	@echo "Installed $(AGENT)"
+
+web-agent-remove:
+	-launchctl bootout gui/$$(id -u) $(AGENT)
+	rm -f $(AGENT)

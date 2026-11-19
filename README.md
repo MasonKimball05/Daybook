@@ -106,6 +106,25 @@ scheduled task writes `brief.md` and runs `open -n -g -a Daybook --args --post-b
 which saves it as a completed reminder in the hidden **Daybook** list in iCloud. The
 iPhone app pops today's up once, and the sun button on Today lists the last two weeks.
 
+## The desktop page
+
+A read-only copy of Daybook at `http://arkans-pc1:8098/`, for when I'm at the
+Windows desktop or another computer that isn't an Apple device. It shows today
+(with what's on now), tasks, open time, tomorrow, coming up, and the week ahead,
+and refreshes every 5 minutes. It never writes anything back.
+
+- **Server:** `web/`, a separate Go module (standard library only), run on the
+  desktop by homebase. Pushes are `PUT /api/files/today.json` and `week.md` with a
+  bearer token (`DAYBOOK_WEB_TOKEN` in `daybook-web.env`); no other file name is
+  accepted. Mail-derived files (follow-ups, subscriptions) stay on the Mac.
+  The port is firewalled to Tailscale. `make web-test` runs its tests.
+- **Mac side:** `make web-agent` installs a launchd agent that runs
+  `Tools/push-web.sh` whenever Daybook rewrites `today.json`, and every 10 minutes.
+  When the desktop is off, the push fails quietly. The token lives in the login
+  Keychain (service `daybook-web`, account `push-token`); the same token goes in
+  the desktop's env file.
+- If the Mac is asleep or Daybook is closed, the page says how old its copy is.
+
 ## The daily summary
 
 Daybook writes `~/Library/Application Support/Daybook/today.md` (and `today.json`)

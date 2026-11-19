@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="300">
+<meta name="robots" content="noindex">
+<title>Daybook</title>
+<link rel="stylesheet" href="/style.css">
+<style nonce="{{.Nonce}}">{{range .Colors}}.{{.Class}}{background:{{.Hex}}}{{end}}</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>{{longday .Now}}</h1>
+  {{if .Summary}}
+  <p class="sync{{if .Stale}} stale{{end}}">Synced from the Mac {{ago .Synced .Now}}{{if .Stale}}, so it may be out of date (Daybook writes every 15 minutes while the Mac is awake){{end}}.</p>
+  {{end}}
+</header>
+
+{{with .Summary}}
+<section>
+  <h2>Today</h2>
+  {{if .Today}}
+  <ul class="events">
+    {{range .Today}}
+    <li class="{{$.Status .}}">
+      <span class="dot {{$.ColorClass .Color}}"></span>
+      <span class="when">{{if .IsAllDay}}All day{{else}}{{clock .Start}}–{{clock .End}}{{end}}</span>
+      <span class="what">{{.Title}}{{if eq ($.Status .) "now"}} <em>now</em>{{end}}</span>
+      <span class="cal">{{.Calendar}}</span>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}<p class="none">Nothing on the calendar.</p>{{end}}
+  {{if .FreeToday}}
+  <p class="free">Open: {{range $i, $f := .FreeToday}}{{if $i}}, {{end}}{{clock $f.Start}}–{{clock (freeEnd $f)}} ({{dur $f.Duration}}){{end}}</p>
+  {{end}}
+</section>
+
+{{if or .TasksOverdue .TasksDueToday .TasksUndated}}
+<section>
+  <h2>Tasks</h2>
+  <ul class="tasks">
+    {{range .TasksOverdue}}<li class="overdue {{prio .Priority}}"><span class="what">{{.Title}}</span> <span class="meta">overdue, due {{due .}} · {{.List}}</span></li>{{end}}
+    {{range .TasksDueToday}}<li class="{{prio .Priority}}"><span class="what">{{.Title}}</span> <span class="meta">today{{if .DueHasTime}} {{clock .Due}}{{end}} · {{.List}}</span></li>{{end}}
+    {{range .TasksUndated}}<li class="{{prio .Priority}}"><span class="what">{{.Title}}</span> <span class="meta">no date · {{.List}}</span></li>{{end}}
+  </ul>
+</section>
+{{end}}
+
+<section>
+  <h2>Tomorrow</h2>
+  {{if .Tomorrow}}
+  <ul class="events">
+    {{range .Tomorrow}}
+    <li>
+      <span class="dot {{$.ColorClass .Color}}"></span>
+      <span class="when">{{if .IsAllDay}}All day{{else}}{{clock .Start}}–{{clock .End}}{{end}}</span>
+      <span class="what">{{.Title}}</span>
+      <span class="cal">{{.Calendar}}</span>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}<p class="none">Nothing yet.</p>{{end}}
+</section>
+
+{{if .Upcoming}}
+<section>
+  <h2>Coming up</h2>
+  <ul class="events">
+    {{range .Upcoming}}
+    <li>
+      <span class="dot {{$.ColorClass .Color}}"></span>
+      <span class="when">{{day .Start}}</span>
+      <span class="what">{{.Title}}</span>
+      <span class="cal">{{.Calendar}}</span>
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{end}}
+{{else}}
+<p class="none">Nothing has been pushed from the Mac yet.</p>
+{{end}}
+
+{{if .Week.Days}}
+<section>
+  <h2>The week ahead</h2>
+  {{range .Week.Days}}
+  <details>
+    <summary>{{.Heading}}</summary>
+    <ul class="week">{{range .Items}}<li>{{.}}</li>{{end}}</ul>
+  </details>
+  {{end}}
+</section>
+{{end}}
+
+<footer>Read-only copy of Daybook. Refreshes every 5 minutes. {{if .Summary}}Last update {{stamp .Synced}}.{{end}}</footer>
+</main>
+</body>
+</html>
