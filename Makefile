@@ -2,13 +2,11 @@
 # attributes, and codesign refuses to sign bundles that carry them.
 CACHE := $(HOME)/Library/Caches/Daybook
 BUILD := $(CACHE)/build
-APP   := $(CACHE)/Daybook.app
-# Sign with my Developer ID certificate (it lasts five years), else Apple Development,
-# so macOS sees each rebuild as the same app and keeps the Calendars, Reminders and
-# Mail permissions. (An ad hoc signature changes every build, and macOS would ask
-# again each time.) The hardened runtime goes with Developer ID; the entitlements
-# list what Daybook needs under it.
-SIGN  := $(or $(shell security find-identity -v -p codesigning | awk '/"Developer ID Application/ {print $$2; exit}'),$(shell security find-identity -v -p codesigning | awk '/"Apple Development/ {print $$2; exit}'),-)
+APP   := $(CACHE)/mac-export/Daybook.app
+# The Mac app is signed with my Developer ID certificate (it lasts five years), so
+# macOS sees each rebuild as the same app and keeps the Calendars, Reminders and
+# Mail permissions. The hardened runtime goes with Developer ID; the entitlements
+# (Resources/Daybook.entitlements) list what Daybook needs under it.
 
 .PHONY: test app install icon ipa clean web-test web-agent web-agent-remove
 
@@ -17,14 +15,16 @@ AGENT := $(HOME)/Library/LaunchAgents/com.masonkimball.daybook-web-push.plist
 test:
 	swift test --scratch-path $(BUILD)
 
+# The Mac app: archived with Xcode, then exported with my Developer ID and the
+# provisioning profile Xcode makes for iCloud and push (see project.yml). The
+# export replaces the last one in place.
 app:
-	swift build -c release --scratch-path $(BUILD)
-	rm -rf $(APP)
-	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
-	cp "$$(swift build -c release --scratch-path $(BUILD) --show-bin-path)/Daybook" $(APP)/Contents/MacOS/Daybook
-	cp Resources/Info.plist $(APP)/Contents/Info.plist
-	cp Resources/AppIcon.icns $(APP)/Contents/Resources/AppIcon.icns
-	codesign --force --sign $(SIGN) --options runtime --entitlements Resources/Daybook.entitlements $(APP)
+	xcodegen generate --quiet
+	xcodebuild -project Daybook.xcodeproj -scheme Daybook-macOS -configuration Release \
+		-destination 'generic/platform=macOS' -derivedDataPath $(CACHE)/mac \
+		-archivePath $(CACHE)/Daybook.xcarchive -allowProvisioningUpdates archive -quiet
+	xcodebuild -exportArchive -archivePath $(CACHE)/Daybook.xcarchive -exportPath $(CACHE)/mac-export \
+		-exportOptionsPlist Tools/ExportOptions-mac.plist -allowProvisioningUpdates -quiet
 
 # Replaces ~/Applications/Daybook.app and opens it.
 install: app

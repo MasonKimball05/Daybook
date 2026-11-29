@@ -74,6 +74,16 @@ public enum Sleep {
         return total
     }
 
+    /// Which of two sets of nights to show: the shared copy (from Reminders)
+    /// replaces the ones in hand only when it reaches a later night. Counting
+    /// nights doesn't work: the last 60 days roll forward, so an older copy has
+    /// as many.
+    public static func newer(_ shared: [Night], than current: [Night]) -> [Night] {
+        guard let sharedEnd = shared.last?.end else { return current }
+        guard let currentEnd = current.last?.end else { return shared }
+        return sharedEnd > currentEnd ? shared : current
+    }
+
     // MARK: Sharing with the Mac
 
     public static func encode(_ nights: [Night]) -> String {

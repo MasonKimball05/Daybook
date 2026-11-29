@@ -3,9 +3,10 @@ import DaybookCore
 import Foundation
 import UserNotifications
 
-/// Daybook's own "your brief is ready" notification on the iPhone. Without a paid
-/// developer account nothing can wake the app the moment the Mac posts a brief,
-/// so two things share the job:
+/// Daybook's own "your brief is ready" notification on the iPhone. Three things
+/// share the job:
+///  - iCloud's push: the Mac posting a brief wakes Daybook (PushDelegate), which
+///    says so right away.
 ///  - Background refresh: iOS wakes Daybook now and then (when is up to iOS); if a
 ///    new brief has arrived, Daybook says so right away.
 ///  - A backup at a set time, for days the refresh doesn't get a turn.

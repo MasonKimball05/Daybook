@@ -20,17 +20,58 @@ enum Brief {
     }
 
     static func markSeen() { UserDefaults.standard.set(Date.now, forKey: "briefSeenAt") }
+
+    /// A saved brief: the scheduled tasks keep a copy of each page in briefs/,
+    /// as brief-2026-11-28.html (morning) or week-2026-11-23.html (week ahead).
+    struct Past: Hashable, Identifiable {
+        let file: URL
+        let day: Date
+        let weekly: Bool
+        var id: URL { file }
+        var label: String {
+            let date = day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+            return weekly ? "Week ahead \u{00B7} \(date)" : date
+        }
+    }
+
+    /// Every saved brief, newest first.
+    static var past: [Past] {
+        let folder = DailySummary.folder.appending(path: "briefs")
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        let parser = DateFormatter()
+        parser.dateFormat = "yyyy-MM-dd"
+        return files.compactMap { file -> Past? in
+            let name = file.deletingPathExtension().lastPathComponent
+            guard file.pathExtension == "html", let match = name.wholeMatch(of: /(brief|week)-(\d{4}-\d{2}-\d{2})/),
+                  let day = parser.date(from: String(match.2)) else { return nil }
+            return Past(file: file, day: day, weekly: match.1 == "week")
+        }
+        .sorted { ($0.day, $0.weekly ? 1 : 0) > ($1.day, $1.weekly ? 1 : 0) }
+    }
 }
 
 struct BriefSheet: View {
     @Environment(\.dismiss) private var dismiss
+    private let past = Brief.past
+    /// The page showing: the latest (brief.html) to start with, or a past one.
+    @State private var file = Brief.exists ? Brief.file : (Brief.past.first?.file ?? Brief.file)
 
     var body: some View {
         VStack(spacing: 0) {
-            BriefWebView(file: Brief.file)
+            BriefWebView(file: file)
             Divider()
             HStack {
-                Button("Open in Browser") { NSWorkspace.shared.open(Brief.file) }
+                Picker("Brief", selection: $file) {
+                    if Brief.exists { Text("Latest").tag(Brief.file) }
+                    if !past.isEmpty {
+                        Divider()
+                        ForEach(past) { Text($0.label).tag($0.file) }
+                    }
+                }
+                .labelsHidden()
+                .fixedSize()
+                .help("Past briefs")
+                Button("Open in Browser") { NSWorkspace.shared.open(file) }
                 Spacer()
                 Button("Got It") { dismiss() }
                     .buttonStyle(.borderedProminent)
@@ -57,7 +98,10 @@ struct BriefWebView: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ view: WKWebView, context: Context) {}
+    func updateNSView(_ view: WKWebView, context: Context) {
+        guard view.url?.standardizedFileURL != file.standardizedFileURL else { return }
+        view.loadFileURL(file, allowingReadAccessTo: file.deletingLastPathComponent())
+    }
 
     @MainActor final class Coordinator: NSObject, WKNavigationDelegate {
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {

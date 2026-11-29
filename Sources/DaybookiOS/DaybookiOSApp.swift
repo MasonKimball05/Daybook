@@ -7,6 +7,7 @@ import SwiftUI
 /// Reminders and "done" marks live in the Daybook list there.
 @main
 struct DaybookiOSApp: App {
+    @UIApplicationDelegateAdaptor private var pushDelegate: PushDelegate
     @State private var store = CalendarStore()
     @Environment(\.scenePhase) private var phase
     @State private var showingBrief = false
@@ -18,6 +19,8 @@ struct DaybookiOSApp: App {
     @State private var searching = false
     @State private var searchFieldActive = false
     @State private var screen = Screen.today
+    /// The day picked in the iPad's day panel, for Month to open.
+    @State private var panelDay: Date?
     /// Goes up for a tab each time it's tapped while already open: back to now, or this month.
     @State private var reselected: [Screen: Int] = [:]
     private let requests = AppRequests.shared
@@ -26,6 +29,15 @@ struct DaybookiOSApp: App {
         WindowGroup {
             Group {
                 if store.eventAccess == .granted || store.reminderAccess == .granted {
+                    // On the iPad (full width), the day panel sits beside the tabs.
+                    WithDayPanel(store: store, pick: { day in
+                        if Calendar.current.isDateInToday(day) {
+                            screen = .today
+                        } else {
+                            panelDay = day
+                            screen = .month
+                        }
+                    }) {
                     TabView(selection: tabSelection) {
                         Tab("Today", systemImage: "sun.max", value: .today) {
                             NavigationStack {
@@ -52,7 +64,7 @@ struct DaybookiOSApp: App {
                         Tab("Month", systemImage: "calendar", value: .month) {
                             NavigationStack {
                                 // The month's own header says "October 2026"; no title above it.
-                                MonthView(store: store, jumpToToday: reselected[.month, default: 0])
+                                MonthView(store: store, jumpToToday: reselected[.month, default: 0], showDay: panelDay)
                                     .toolbarTitleDisplayMode(.inline)
                                     .toolbar { newEventButton }
                             }
@@ -70,6 +82,7 @@ struct DaybookiOSApp: App {
                         Tab("Time", systemImage: "chart.bar", value: .time) {
                             NavigationStack { TimeView(store: store).toolbar(.hidden, for: .navigationBar) }
                         }
+                    }
                     }
                     .refreshable { await store.reload() }
                     // Swipe in from either edge for the tab beside this one.
@@ -153,19 +166,30 @@ struct DaybookiOSApp: App {
                 #if DEBUG && targetEnvironment(simulator)
                 await DemoSeed.runIfAsked()
                 #endif
+                // Health first, alongside the calendars: sleep doesn't wait on anything else.
+                async let sleep: Void = SleepReader.refresh(store)
                 await store.checkAccess()
                 showNewBrief()
                 await BriefNotifier.requestPermission()
-                await SleepReader.refresh(store)
+                await sleep
+                SleepReader.watch(store)
+                // A change pushed from iCloud: fetch it, and announce a new brief
+                // (in the background) or pop it up (in the app).
+                PushDelegate.onChange = { [store] in
+                    await store.reload()
+                    await BriefNotifier.check(store)
+                    showNewBrief()
+                }
+                await CloudSync.shared?.subscribe()
                 await BriefNotifier.scheduleBackups()
             }
             // Coming back to the app: pick up anything changed on the Mac.
             .onChange(of: phase) {
                 if phase == .active {
+                    Task { await SleepReader.refresh(store) }
                     Task {
                         await store.reload()
                         showNewBrief()
-                        await SleepReader.refresh(store)
                     }
                 } else if phase == .background {
                     BriefNotifier.scheduleRefresh()
@@ -176,6 +200,7 @@ struct DaybookiOSApp: App {
         .backgroundTask(.appRefresh(BriefNotifier.refreshTask)) { [store] in
             await store.checkAccess()
             await BriefNotifier.check(store)
+            await SleepReader.refresh(store)
         }
     }
 

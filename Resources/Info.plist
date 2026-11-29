@@ -26,6 +26,10 @@
 	<string>Daybook shows every calendar on this Mac (iCloud, Samford, and subscribed feeds) in one agenda.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>Daybook keeps your tasks in Reminders, so they sync to your iPhone.</string>
+	<key>NSLocationUsageDescription</key>
+	<string>Daybook puts today's sunrise and sunset in your daily summary.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Daybook puts today's sunrise and sunset in your daily summary.</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Daybook reads unread inbox messages from Apple Mail so your morning brief can tell you what's important.</string>
 	<!-- daybook:// links: hop (and anything else) can add tasks, events and

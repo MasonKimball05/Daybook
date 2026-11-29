@@ -10,5 +10,24 @@
 	<!-- Reading unread mail from Mail with AppleScript. -->
 	<key>com.apple.security.automation.apple-events</key>
 	<true/>
+	<!-- Roughly where the Mac is, for sunrise and sunset in the daily summary. -->
+	<key>com.apple.security.personal-information.location</key>
+	<true/>
+	<!-- iCloud (CloudKit), shared with the iPhone app, and push, so a change on one
+	     device reaches the other at once. Production on both: builds Xcode installs
+	     would otherwise use the development database, and the two apps wouldn't see
+	     each other's data. -->
+	<key>com.apple.developer.icloud-container-identifiers</key>
+	<array>
+		<string>iCloud.com.masonkimball.Daybook</string>
+	</array>
+	<key>com.apple.developer.icloud-services</key>
+	<array>
+		<string>CloudKit</string>
+	</array>
+	<key>com.apple.developer.icloud-container-environment</key>
+	<string>Production</string>
+	<key>com.apple.developer.aps-environment</key>
+	<string>production</string>
 </dict>
 </plist>

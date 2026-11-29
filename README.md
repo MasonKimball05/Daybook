@@ -72,7 +72,32 @@ make install   # builds Daybook.app into ~/Applications and opens it
 The first launch asks for Calendars and Reminders access. Builds go to
 `~/Library/Caches/Daybook`, because codesign refuses bundles in iCloud-synced folders.
 
-## iPhone
+`make app` archives the `Daybook-macOS` target in `project.yml` with Xcode and exports
+it with my Developer ID (`Tools/ExportOptions-mac.plist`). Xcode makes the
+provisioning profile, which the app needs for iCloud (CloudKit container
+`iCloud.com.masonkimball.Daybook`, production database) and push. Both apps use the
+production database, so they see the same data. Run the built app with `open`, not
+its binary from a terminal: macOS would check Calendars access for the terminal instead.
+
+The production database won't make new record types itself. When the records change
+shape: build the Mac app on the development database (a copy of
+`Resources/Daybook.entitlements` with `Development`, passed as
+`CODE_SIGN_ENTITLEMENTS=`), run its binary with `--make-cloud-schema`, then in the
+[CloudKit Console](https://icloud.developer.apple.com/dashboard/) open
+`iCloud.com.masonkimball.Daybook` and deploy the schema changes to production.
+`open -n -W -g -a Daybook --args --check-sync` writes `sync-check.txt`, with the
+records in iCloud by kind, whether push is set up, and the last iCloud error.
+
+Sync: the Mac, iPhone and iPad share briefs, sleep, coding work, done marks and
+event priorities through iCloud (`CloudSync`), and still write the hidden Daybook
+list in Reminders too, for now. Each device subscribes to changes: a silent push
+wakes the other devices to fetch them within seconds, and on the iPhone/iPad a new
+brief is announced right away. A reload waits at most 8 seconds for iCloud.
+`--share-again` (launch argument on the iPhone/iPad) posts sleep even when unchanged.
+
+## iPhone and iPad
+
+The same app runs natively on the iPad (tabs become a sidebar there).
 
 ```bash
 xcodegen generate     # after changing project.yml
@@ -103,8 +128,20 @@ its own bundle ID, so the two would sit side by side.
 
 The phone can't read files on the Mac, so the brief travels through Reminders. The
 scheduled task writes `brief.md` and runs `open -n -g -a Daybook --args --post-brief`,
-which saves it as a completed reminder in the hidden **Daybook** list in iCloud. The
-iPhone app pops today's up once, and the sun button on Today lists the last two weeks.
+which saves it as a completed reminder in the hidden **Daybook** list in iCloud. When
+`brief.html` was written today, the drawn page goes too, as its own reminder, with the
+embedded font taken out (about 5 KB). The iPhone shows the page (it scrolls, zooms and
+opens links), with a Text button for the plain version, and falls back to the text
+when there's no page. It pops today's up once, and the sun button on Today lists the
+last two weeks.
+
+### Sleep
+
+The iPhone reads sleep from Apple Health (Garmin Connect writes it) and shares the
+last 60 nights with the Mac through the Daybook list. It reads at launch, on coming
+to the front, in background refreshes, and whenever something new is written to
+Health (an observer with background delivery), so a night Garmin syncs late still
+shows up. It keeps the last read, so the Time tab has sleep before Health answers.
 
 ## The desktop page
 

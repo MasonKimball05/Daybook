@@ -168,12 +168,16 @@ final class CalendarStore {
     struct PostedBrief: Identifiable, Hashable {
         let date: String // "2026-10-07"
         let markdown: String
+        /// The drawn page the Mac shows, when the Mac sent it too (iPhone).
+        var html: String? = nil
         /// This posting's reminder. A rerun on the same day posts a new one, so
         /// "seen" is tracked by this, not the date.
         let version: String
         var id: String { date }
     }
     private(set) var lastError: String?
+    /// Daybook's records in iCloud (nil in builds without iCloud).
+    @ObservationIgnored private let cloud = CloudSync.shared
 
     var hiddenCalendars: Set<String> {
         didSet { UserDefaults.standard.set(Array(hiddenCalendars), forKey: "hiddenCalendars"); Task { await reload() } }
@@ -229,6 +233,10 @@ final class CalendarStore {
         eventAccess = Self.access(.event)
         reminderAccess = Self.access(.reminder)
         hiddenCalendars = Set(UserDefaults.standard.stringArray(forKey: "hiddenCalendars") ?? [])
+        #if os(iOS)
+        // The last nights read from Health, so the Time tab has them before Health answers.
+        sleepNights = Sleep.decode(UserDefaults.standard.string(forKey: "sleepNights") ?? "[]")
+        #endif
         // Another app (or iCloud) changed a calendar or reminder: refresh.
         observer = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: store, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { _ = Task { await self?.reload() } }
@@ -341,6 +349,7 @@ final class CalendarStore {
             ekEvents = Dictionary(zip(events.map(\.id), found), uniquingKeysWith: { first, _ in first })
             loadedRange = (start, end)
         }
+        var reminderEntries: [Entry]?
         if reminderAccess == .granted {
             let allLists = await offMain { [store] in store.calendars(for: .reminder) }
             let daybookLists = allLists.filter { $0.title == Self.doneListName }
@@ -356,24 +365,45 @@ final class CalendarStore {
             }
             canvasTaskIDs = canvas.mapValues(\.reminderID)
             canvasDone = Set(canvas.filter(\.value.isCompleted).keys)
-            let entries = await fetchEntries(in: daybookLists)
+            reminderEntries = await fetchEntries(in: daybookLists)
+        }
+        // What the other device shared: iCloud first, the Daybook list in Reminders
+        // for anything only there (from an app that doesn't use iCloud yet).
+        let cloudEntries = await cloud?.entries(within: 8)
+        if reminderEntries != nil || cloudEntries != nil {
+            let fromCloud = (cloudEntries ?? []).compactMap { entry in
+                DaybookMarker(URL(string: entry.marker)).map { Entry(reminderID: "icloud:" + entry.version, marker: $0, body: entry.body) }
+            }
+            let entries = CloudRecord.merge(reminders: reminderEntries ?? [], cloud: fromCloud, marker: \.marker)
+            // Anything only in Reminders goes into iCloud too (once; then it's there).
+            if cloudEntries != nil, let reminderEntries {
+                let names = Set(fromCloud.compactMap { CloudRecord.name(for: $0.marker) })
+                let missing = reminderEntries.filter { CloudRecord.name(for: $0.marker).map { !names.contains($0) } ?? false }
+                    .map { (marker: $0.marker, body: $0.body) }
+                if !missing.isEmpty, let cloud { Task { await cloud.copyIn(missing) } }
+            }
             doneEventIDs = Set(entries.compactMap { if case .done(let id) = $0.marker { id } else { nil } })
             eventPriorities = Dictionary(entries.compactMap { entry -> (String, Priority)? in
                 guard case .priority(let id, let level) = entry.marker, let priority = Priority(rawValue: level) else { return nil }
                 return (id, priority)
             }, uniquingKeysWith: { a, _ in a })
             if let shared = entries.first(where: { $0.marker == .sleep }) {
-                let nights = Sleep.decode(shared.body)
-                // The iPhone's own reading from Health is fresher; don't replace it with an older copy.
-                if nights.count >= sleepNights.count || sleepNights.isEmpty { sleepNights = nights }
+                // The iPhone's own reading from Health is usually fresher; a shared
+                // copy only wins when it has a later night.
+                sleepNights = Sleep.newer(Sleep.decode(shared.body), than: sleepNights)
             }
             #if os(iOS)
             if let shared = entries.first(where: { $0.marker == .work }), let snapshot = Work.Snapshot.decodeShared(shared.body) {
                 work = snapshot
             }
             #endif
+            let pages = Dictionary(entries.compactMap { entry -> (String, String)? in
+                if case .briefPage(let date) = entry.marker, !entry.body.isEmpty { (date, entry.body) } else { nil }
+            }, uniquingKeysWith: { a, _ in a })
             briefs = entries.compactMap { entry in
-                if case .brief(let date) = entry.marker { PostedBrief(date: date, markdown: entry.body, version: entry.reminderID) } else { nil }
+                if case .brief(let date) = entry.marker {
+                    PostedBrief(date: date, markdown: entry.body, html: pages[date], version: entry.reminderID)
+                } else { nil }
             }.sorted { $0.date > $1.date }
         }
         loaded = true
@@ -645,17 +675,30 @@ final class CalendarStore {
     /// New nights from Health (on the iPhone): keep them, and share them with the
     /// Mac through the Daybook list when they've changed.
     func updateSleep(_ nights: [Sleep.Night]) async {
+        // Another device (the iPhone, if this is the iPad) shared a later night than
+        // this one's Health has yet: keep that, and don't send an older copy over it.
+        if let shared = sleepNights.last?.end, let mine = nights.last?.end, shared > mine {
+            sleepStatus = "\(nights.count) nights from Health here; a newer copy came from your other device."
+            return
+        }
         sleepNights = nights
         let json = Sleep.encode(nights)
-        guard json != UserDefaults.standard.string(forKey: "postedSleep") else {
+        UserDefaults.standard.set(json, forKey: "sleepNights")
+        // `--share-again` (launching from Xcode or devicectl) posts even when nothing
+        // changed, to check sharing works.
+        let again = ProcessInfo.processInfo.arguments.contains("--share-again")
+        guard again || json != UserDefaults.standard.string(forKey: "postedSleep") else {
             sleepStatus = "\(nights.count) nights from Health, shared with the Mac."
             return
         }
+        let inCloud = await cloud?.save(.sleep, body: json) ?? false
         guard let list = doneMarksList(create: true) else {
-            sleepStatus = "\(nights.count) nights from Health, but the Daybook list in Reminders isn\u{2019}t there to share them."
+            if inCloud { UserDefaults.standard.set(json, forKey: "postedSleep") }
+            sleepStatus = inCloud ? "\(nights.count) nights from Health, shared with the Mac."
+                : "\(nights.count) nights from Health, but couldn\u{2019}t share them with the Mac."
             return
         }
-        if await postShared(.sleep, title: "Sleep from Health", body: json, in: list) {
+        if await postShared(.sleep, title: "Sleep from Health", body: json, in: list) || inCloud {
             UserDefaults.standard.set(json, forKey: "postedSleep")
             sleepStatus = "\(nights.count) nights from Health, shared with the Mac."
         } else {
@@ -732,17 +775,18 @@ final class CalendarStore {
     /// Posts the last nine weeks of work to the Daybook list for the iPhone,
     /// when it's changed since the last post.
     private func shareWork(_ snapshot: Work.Snapshot) async {
-        guard reminderAccess == .granted else { return }
         let trimmed = snapshot.trimmed()
         // Compare without the gathered time, which changes on every refresh.
         let digest = SHA256.hash(data: Data("\(trimmed.commits.map(\.hash))|\(trimmed.activities.map(\.id))".utf8))
         let key = digest.map { String(format: "%02x", $0) }.joined()
         guard let text = trimmed.encodedForSharing(),
-              key != UserDefaults.standard.string(forKey: "postedWork"),
-              let list = doneMarksList(create: true) else { return }
-        if await postShared(.work, title: "Coding work from the Mac", body: text, in: list) {
-            UserDefaults.standard.set(key, forKey: "postedWork")
+              key != UserDefaults.standard.string(forKey: "postedWork") else { return }
+        let inCloud = await cloud?.save(.work, body: text) ?? false
+        var inReminders = false
+        if reminderAccess == .granted, let list = doneMarksList(create: true) {
+            inReminders = await postShared(.work, title: "Coding work from the Mac", body: text, in: list)
         }
+        if inCloud || inReminders { UserDefaults.standard.set(key, forKey: "postedWork") }
     }
 
     /// Reads browsing.json again (Eclipse rewrites it every minute it's in use).
@@ -999,9 +1043,11 @@ final class CalendarStore {
     func setPriority(_ item: AgendaItem, _ priority: Priority) {
         eventPriorities[item.id] = priority == .none ? nil : priority // show it right away
         Task {
-            await remove { if case .priority(let id, _) = $0 { id == item.id } else { false } }
+            let id = item.id
+            await remove { if case .priority(let other, _) = $0 { other == id } else { false } }
+            let marker = DaybookMarker.priority(eventID: id, level: priority.rawValue)
+            if priority != .none { await cloud?.save(marker, body: "") }
             if priority != .none, let list = doneMarksList(create: true) {
-                let marker = DaybookMarker.priority(eventID: item.id, level: priority.rawValue)
                 let mark = EKReminder(eventStore: store)
                 mark.calendar = list
                 mark.title = "\(priority.name) priority: \(item.title)"
@@ -1029,31 +1075,42 @@ final class CalendarStore {
             doneEventIDs.remove(item.id)
             reminder.isCompleted = done
             save(reminder)
-            if !done { Task { await remove { $0 == .done(eventID: item.id) } } } // an older mark would keep it done
+            let id = item.id
+            if !done { Task { await remove { $0 == .done(eventID: id) } } } // an older mark would keep it done
             return
         }
         if done {
-            guard !isDone(item), let list = doneMarksList(create: true) else { return }
+            guard !isDone(item) else { return }
             let marker = DaybookMarker.done(eventID: item.id)
+            doneEventIDs.insert(item.id) // show it right away; the reload confirms
+            Task { await cloud?.save(marker, body: "") }
+            guard let list = doneMarksList(create: true) else { return }
             let mark = EKReminder(eventStore: store)
             mark.calendar = list
             mark.title = "\u{2713} " + item.title
             mark.url = marker.url
             mark.notes = marker.url.absoluteString // survives accounts that drop the URL
             mark.isCompleted = true
-            doneEventIDs.insert(item.id) // show it right away; the reload confirms
             save(mark)
         } else {
             doneEventIDs.remove(item.id)
+            let id = item.id
             Task {
-                await remove { $0 == .done(eventID: item.id) }
+                await remove { $0 == .done(eventID: id) }
                 await reload()
             }
         }
     }
 
+    /// Removes the Daybook reminders whose marker matches, from every Daybook
+    /// list, and the matching records in iCloud.
+    private func remove(where matches: @escaping @Sendable (DaybookMarker) -> Bool) async {
+        await cloud?.delete(where: matches)
+        await removeReminders(where: matches)
+    }
+
     /// Removes the Daybook reminders whose marker matches, from every Daybook list.
-    private func remove(where matches: (DaybookMarker) -> Bool) async {
+    private func removeReminders(where matches: (DaybookMarker) -> Bool) async {
         for entry in await fetchEntries(in: doneLists()) where matches(entry.marker) {
             if let reminder = store.calendarItem(withIdentifier: entry.reminderID) as? EKReminder {
                 try? store.remove(reminder, commit: true)
@@ -1087,14 +1144,28 @@ final class CalendarStore {
     // MARK: Morning brief
 
     /// Puts the morning brief (Markdown) in the Daybook list, where the iPhone app
-    /// finds it and pops it up. Replaces today's, and clears out ones over two weeks old.
-    func postBrief(_ markdown: String, date: Date = .now) async -> Bool {
-        guard reminderAccess == .granted, let list = doneMarksList(create: true) else { return false }
+    /// finds it and pops it up, with its drawn page (`html`) beside it when there
+    /// is one. Replaces today's, and clears out ones over two weeks old.
+    func postBrief(_ markdown: String, html: String? = nil, date: Date = .now) async -> Bool {
         let key = BriefNote.dayKey(date)
         let cutoff = BriefNote.dayKey(Calendar.current.date(byAdding: .day, value: -14, to: date)!)
-        await remove { marker in
+        // Old ones out of iCloud (today's is replaced in place).
+        await cloud?.delete { marker in
             switch marker {
-            case .brief(let day): day == key || day < cutoff
+            case .brief(let day), .briefPage(let day): day < cutoff
+            default: false
+            }
+        }
+        var inCloud = await cloud?.save(.brief(date: key), body: markdown.trimmingCharacters(in: .whitespacesAndNewlines)) ?? false
+        if let html, !html.isEmpty {
+            inCloud = await cloud?.save(.briefPage(date: key), body: BriefPage.forPhone(html)) ?? false && inCloud
+        } else {
+            await cloud?.delete { $0 == .briefPage(date: key) }
+        }
+        guard reminderAccess == .granted, let list = doneMarksList(create: true) else { return inCloud }
+        await removeReminders { marker in
+            switch marker {
+            case .brief(let day), .briefPage(let day): day == key || day < cutoff
             case .ready: true // from an older version, which alerted through Reminders
             case .done, .priority, .canvas, .sleep, .work: false
             }
@@ -1107,11 +1178,21 @@ final class CalendarStore {
         reminder.isCompleted = true
         do {
             try store.save(reminder, commit: true)
-            return true
         } catch {
             lastError = "Couldn\u{2019}t save the brief to Reminders: \(error.localizedDescription)"
-            return false
+            return inCloud
         }
+        // The page is extra: the phone shows the text without it.
+        if let html, !html.isEmpty {
+            let page = EKReminder(eventStore: store)
+            page.calendar = list
+            page.title = reminder.title + " (page)"
+            page.url = DaybookMarker.briefPage(date: key).url
+            page.notes = BriefNote.composePage(date: key, html: html)
+            page.isCompleted = true
+            try? store.save(page, commit: true)
+        }
+        return true
     }
 
     /// The brief has been seen: clear any "brief is ready" reminder an older version left.
@@ -1474,7 +1555,8 @@ final class CalendarStore {
         #if os(macOS)
         do {
             let open = events.filter { !isDone($0) }
-            try DailySummary(now: .now, events: open, tasks: tasks, eventPriorities: eventPriorities).write()
+            try DailySummary(now: .now, events: open, tasks: tasks, eventPriorities: eventPriorities,
+                             sun: SunLocation.today()).write()
             // For hop, the launcher.
             let commitsToday = work?.commitCount(on: .now) ?? 0
             try HopFeed.build(now: .now, events: open.filter { Canvas.assignmentID($0.id) == nil }, tasks: tasks,

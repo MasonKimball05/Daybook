@@ -7,9 +7,42 @@ import HealthKit
 @MainActor
 enum SleepReader {
     private static let health = HKHealthStore()
+    /// A read under way, so a second ask (the observer firing as the app opens) waits for it.
+    private static var reading: Task<Void, Never>?
+    private static var watching = false
+
+    /// Re-reads whenever something writes sleep to Health: Garmin Connect often
+    /// syncs last night hours after waking, after Daybook has already looked. With
+    /// background delivery, iOS wakes Daybook for it even when it's closed, so the
+    /// night reaches the Time tab (and the Mac) without opening the app first.
+    static func watch(_ store: CalendarStore) {
+        guard HKHealthStore.isHealthDataAvailable(), !watching else { return }
+        watching = true
+        let type = HKCategoryType(.sleepAnalysis)
+        let query = HKObserverQuery(sampleType: type, predicate: nil) { _, done, error in
+            guard error == nil else { done(); return }
+            // HealthKit's completion handler isn't marked Sendable, but it's meant
+            // to be called from anywhere once the work is finished.
+            nonisolated(unsafe) let finished = done
+            Task { @MainActor in
+                await refresh(store)
+                finished()
+            }
+        }
+        health.execute(query)
+        health.enableBackgroundDelivery(for: type, frequency: .immediate) { _, _ in }
+    }
 
     /// The last 60 nights, handed to the store (which shares them with the Mac).
     static func refresh(_ store: CalendarStore) async {
+        if let reading { return await reading.value }
+        let task = Task { await read(store) }
+        reading = task
+        await task.value
+        reading = nil
+    }
+
+    private static func read(_ store: CalendarStore) async {
         guard HKHealthStore.isHealthDataAvailable() else {
             store.sleepStatus = "Health isn\u{2019}t available on this device."
             return

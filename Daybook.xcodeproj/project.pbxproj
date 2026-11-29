@@ -7,32 +7,52 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		029997EC3A5633B765C254D0 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B35A69061D1C83674B08D7 /* CloudSync.swift */; };
 		048A42C728F38A1AA68819F3 /* DaybookiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E8A05E1DEF79482A06DCE1 /* DaybookiOSApp.swift */; };
 		0631E5EAE73988CCA101F0CA /* Spotlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D8827BA791C3D0F87463CE /* Spotlight.swift */; };
+		0EE19B3A364BF1B1F880A2E0 /* MailReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB44628EE442F8195A4AFD76 /* MailReader.swift */; };
+		171BC0129692B2D45DA99DA1 /* AlertScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 787CC7E15F1A861262AEE79D /* AlertScheduler.swift */; };
+		18E41FB9539D17DCDC5DA5A3 /* PushDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15DFBAE32FDE942251F354CA /* PushDelegate.swift */; };
 		19B0FDFA330F9A199B8FDC47 /* QuickAddControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6AF2AEEA5F7E45E16415CB0 /* QuickAddControl.swift */; };
 		1C1EDA913C9301BA92A5F41F /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = E19D254C398C6CA093C950C7 /* Shared.swift */; };
 		1EE58AFE58C76C84AE58113C /* EKConvert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FE2C1366995EC5886CEC190 /* EKConvert.swift */; };
 		20F0206564113216E07D334D /* LeaveBy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D1477FC970206BF267FD0F /* LeaveBy.swift */; };
 		231F5BF442886BEF4A92CA6E /* WeekGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CF36DDCC7921B3273D8CABE /* WeekGrid.swift */; };
+		2394FBD06393251198B9E97E /* MenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AFB3DDC1B842BA575794074 /* MenuBar.swift */; };
 		2C483D92870370842B9004AC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC971D973DAA09ADF9D56BC0 /* Assets.xcassets */; };
 		4305AA9C8155F4BB7A02C469 /* DaybookWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 556ED4D54B38B3C209888739 /* DaybookWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5059CB27B43AE0DC076334FF /* SunLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 343D53D13BD3E640976FEB9B /* SunLocation.swift */; };
 		53C70BFAADA38145D2E585B5 /* BriefNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C3CD99AA2E48E09C3875154 /* BriefNotifier.swift */; };
+		5653672BDAB3321D6B7852C3 /* WeekGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CF36DDCC7921B3273D8CABE /* WeekGrid.swift */; };
+		5A94A4D69908E345D7D29C18 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7443419A34034F046CE24616 /* main.swift */; };
+		6024F132F2C8B203E05B2648 /* SunLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 343D53D13BD3E640976FEB9B /* SunLocation.swift */; };
 		6B0099E65B51932808D3D599 /* DaybookWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58920288B9BB95E88DCF2DBC /* DaybookWidget.swift */; };
 		726E9FF95C1CFE933CE9914C /* DaybookCore in Frameworks */ = {isa = PBXBuildFile; productRef = CD54E913B6DA5FAF988AE49A /* DaybookCore */; };
 		7315CA1E1F0DE3F78F8EEE07 /* SleepReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 712999AD29526EC9C152305C /* SleepReader.swift */; };
 		7878882AC0EB17A34296F358 /* TimeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BCB786EAA419418BCC1E9CF /* TimeView.swift */; };
 		79EA95712B7CC42EC71629E6 /* FocusFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACC8BA62516E3E533244FD35 /* FocusFilter.swift */; };
 		7B2169EB831224D5C91146EE /* CalendarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EEE58F5E83F78568F2DC08F /* CalendarStore.swift */; };
+		80C2B7B75F5AEAA36F3DA853 /* TimeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BCB786EAA419418BCC1E9CF /* TimeView.swift */; };
 		93E33ECFD690EAF75EBA3F8E /* DaybookCore in Frameworks */ = {isa = PBXBuildFile; productRef = DE9EEE816989CAE0CFA54917 /* DaybookCore */; };
 		93F6FE3C7EE85E88B221B5C9 /* NextEventActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEFF696BD482BEB9595781FE /* NextEventActivity.swift */; };
+		96FFF08CF2231697FDBABDDF /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B35A69061D1C83674B08D7 /* CloudSync.swift */; };
+		9DA5FE8644A2AF38CDCD64C4 /* EKConvert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FE2C1366995EC5886CEC190 /* EKConvert.swift */; };
 		A780F8F1566799C42C2FE547 /* AlertScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 787CC7E15F1A861262AEE79D /* AlertScheduler.swift */; };
+		B772F8D4A39130025A92E0CE /* BriefPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBCB2E1D6BD3F3296B6F0039 /* BriefPageView.swift */; };
+		B9BF106E62083242CDAC19BB /* BriefView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B89BC77C2159A3CC3E777DB1 /* BriefView.swift */; };
+		C016C9873667C9BF26F58D12 /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05C056F861015193682754DD /* Views.swift */; };
 		C2C81CDBE0AE5646733AFA3F /* EKConvert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FE2C1366995EC5886CEC190 /* EKConvert.swift */; };
+		D0CC03F10811A61671FFE785 /* WorkCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 489080A02DA9A03DBFBA8DCF /* WorkCollector.swift */; };
 		D31E72B666648C0B9E78D5F4 /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05C056F861015193682754DD /* Views.swift */; };
 		D371458FE3C223E51ED6D905 /* BriefView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B89BC77C2159A3CC3E777DB1 /* BriefView.swift */; };
 		D660AB7A169958480665350D /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA916A4736BBB2B32D8E714F /* Intents.swift */; };
 		D768C4035C44FC837F45771A /* WorkCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 489080A02DA9A03DBFBA8DCF /* WorkCollector.swift */; };
 		DC3498599407548E70C92E28 /* NextUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 970D8CB662944987A3D30EB2 /* NextUp.swift */; };
+		DDE6DFF7BB5B9225F52C1903 /* CalendarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EEE58F5E83F78568F2DC08F /* CalendarStore.swift */; };
 		E9AC68922F5DFDF402DD0948 /* MenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AFB3DDC1B842BA575794074 /* MenuBar.swift */; };
+		EDCD7CB7BC36A382C314269C /* DaybookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8E7E082272FDC9A0299BAE6F /* DaybookCore */; };
+		F060CE75DA0E923883000F20 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 7AE32EA7FF3AB85318B27851 /* AppIcon.icns */; };
+		F0EF9F9D58C145378CBFA9EE /* DayPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B92577226AB1CA26F0D8E5 /* DayPanel.swift */; };
 		FBFB8A7CCC5C7B1A50B30797 /* TabSwipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F302B3087BAD2CAF7E57F56 /* TabSwipe.swift */; };
 		FD762F35906FAB2679801A42 /* DemoSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9477E627F3675E6FF4E75756 /* DemoSeed.swift */; };
 		FE5027B48244DBA34B8B2F45 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = E19D254C398C6CA093C950C7 /* Shared.swift */; };
@@ -65,7 +85,11 @@
 /* Begin PBXFileReference section */
 		05C056F861015193682754DD /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
 		0EEE58F5E83F78568F2DC08F /* CalendarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStore.swift; sourceTree = "<group>"; };
+		13B92577226AB1CA26F0D8E5 /* DayPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayPanel.swift; sourceTree = "<group>"; };
+		15DFBAE32FDE942251F354CA /* PushDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushDelegate.swift; sourceTree = "<group>"; };
 		1C3CD99AA2E48E09C3875154 /* BriefNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefNotifier.swift; sourceTree = "<group>"; };
+		24B35A69061D1C83674B08D7 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
+		343D53D13BD3E640976FEB9B /* SunLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SunLocation.swift; sourceTree = "<group>"; };
 		37B53994303E2831C334871A /* daybook */ = {isa = PBXFileReference; lastKnownFileType = folder; name = daybook; path = .; sourceTree = SOURCE_ROOT; };
 		3CF36DDCC7921B3273D8CABE /* WeekGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekGrid.swift; sourceTree = "<group>"; };
 		3FE2C1366995EC5886CEC190 /* EKConvert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EKConvert.swift; sourceTree = "<group>"; };
@@ -73,8 +97,11 @@
 		556ED4D54B38B3C209888739 /* DaybookWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DaybookWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		58920288B9BB95E88DCF2DBC /* DaybookWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaybookWidget.swift; sourceTree = "<group>"; };
 		5AFB3DDC1B842BA575794074 /* MenuBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBar.swift; sourceTree = "<group>"; };
+		5D19DB6E441D584D49087B8A /* Daybook-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Daybook-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		712999AD29526EC9C152305C /* SleepReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepReader.swift; sourceTree = "<group>"; };
+		7443419A34034F046CE24616 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		787CC7E15F1A861262AEE79D /* AlertScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertScheduler.swift; sourceTree = "<group>"; };
+		7AE32EA7FF3AB85318B27851 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		8BCB786EAA419418BCC1E9CF /* TimeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeView.swift; sourceTree = "<group>"; };
 		8F302B3087BAD2CAF7E57F56 /* TabSwipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSwipe.swift; sourceTree = "<group>"; };
 		9477E627F3675E6FF4E75756 /* DemoSeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoSeed.swift; sourceTree = "<group>"; };
@@ -85,10 +112,12 @@
 		B6AF2AEEA5F7E45E16415CB0 /* QuickAddControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddControl.swift; sourceTree = "<group>"; };
 		B89BC77C2159A3CC3E777DB1 /* BriefView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefView.swift; sourceTree = "<group>"; };
 		BEFF696BD482BEB9595781FE /* NextEventActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextEventActivity.swift; sourceTree = "<group>"; };
+		CB44628EE442F8195A4AFD76 /* MailReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailReader.swift; sourceTree = "<group>"; };
 		CC971D973DAA09ADF9D56BC0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D6D1477FC970206BF267FD0F /* LeaveBy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaveBy.swift; sourceTree = "<group>"; };
 		E19D254C398C6CA093C950C7 /* Shared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared.swift; sourceTree = "<group>"; };
 		EA916A4736BBB2B32D8E714F /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+		EBCB2E1D6BD3F3296B6F0039 /* BriefPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefPageView.swift; sourceTree = "<group>"; };
 		F9D8827BA791C3D0F87463CE /* Spotlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spotlight.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -98,6 +127,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				93E33ECFD690EAF75EBA3F8E /* DaybookCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7CA5CF781E2158B7964C1FC4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EDCD7CB7BC36A382C314269C /* DaybookCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -147,6 +184,7 @@
 		4AEB9BB19DDD858016B7E6BB /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				7AE32EA7FF3AB85318B27851 /* AppIcon.icns */,
 				CC971D973DAA09ADF9D56BC0 /* Assets.xcassets */,
 			);
 			path = Resources;
@@ -165,6 +203,7 @@
 			isa = PBXGroup;
 			children = (
 				B051D2C72C63BB97FDFD585C /* Daybook-iOS.app */,
+				5D19DB6E441D584D49087B8A /* Daybook-macOS.app */,
 				556ED4D54B38B3C209888739 /* DaybookWidget.appex */,
 			);
 			name = Products;
@@ -174,12 +213,15 @@
 			isa = PBXGroup;
 			children = (
 				1C3CD99AA2E48E09C3875154 /* BriefNotifier.swift */,
+				EBCB2E1D6BD3F3296B6F0039 /* BriefPageView.swift */,
 				A9E8A05E1DEF79482A06DCE1 /* DaybookiOSApp.swift */,
+				13B92577226AB1CA26F0D8E5 /* DayPanel.swift */,
 				9477E627F3675E6FF4E75756 /* DemoSeed.swift */,
 				ACC8BA62516E3E533244FD35 /* FocusFilter.swift */,
 				EA916A4736BBB2B32D8E714F /* Intents.swift */,
 				D6D1477FC970206BF267FD0F /* LeaveBy.swift */,
 				970D8CB662944987A3D30EB2 /* NextUp.swift */,
+				15DFBAE32FDE942251F354CA /* PushDelegate.swift */,
 				712999AD29526EC9C152305C /* SleepReader.swift */,
 				F9D8827BA791C3D0F87463CE /* Spotlight.swift */,
 				8F302B3087BAD2CAF7E57F56 /* TabSwipe.swift */,
@@ -194,8 +236,12 @@
 				787CC7E15F1A861262AEE79D /* AlertScheduler.swift */,
 				B89BC77C2159A3CC3E777DB1 /* BriefView.swift */,
 				0EEE58F5E83F78568F2DC08F /* CalendarStore.swift */,
+				24B35A69061D1C83674B08D7 /* CloudSync.swift */,
 				3FE2C1366995EC5886CEC190 /* EKConvert.swift */,
+				CB44628EE442F8195A4AFD76 /* MailReader.swift */,
+				7443419A34034F046CE24616 /* main.swift */,
 				5AFB3DDC1B842BA575794074 /* MenuBar.swift */,
+				343D53D13BD3E640976FEB9B /* SunLocation.swift */,
 				8BCB786EAA419418BCC1E9CF /* TimeView.swift */,
 				05C056F861015193682754DD /* Views.swift */,
 				3CF36DDCC7921B3273D8CABE /* WeekGrid.swift */,
@@ -249,6 +295,26 @@
 			productReference = B051D2C72C63BB97FDFD585C /* Daybook-iOS.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E34CEEF0C629447B4522F751 /* Daybook-macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FAA03C5C02572033E85C8786 /* Build configuration list for PBXNativeTarget "Daybook-macOS" */;
+			buildPhases = (
+				69172D8FFF776BBF3AF63F9E /* Sources */,
+				A72B49E6DDE754085E16053F /* Resources */,
+				7CA5CF781E2158B7964C1FC4 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Daybook-macOS";
+			packageProductDependencies = (
+				8E7E082272FDC9A0299BAE6F /* DaybookCore */,
+			);
+			productName = "Daybook-macOS";
+			productReference = 5D19DB6E441D584D49087B8A /* Daybook-macOS.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -263,6 +329,10 @@
 						ProvisioningStyle = Automatic;
 					};
 					AA7ACBDAB540A363CC361FBE = {
+						DevelopmentTeam = F4P3T9JYP2;
+						ProvisioningStyle = Automatic;
+					};
+					E34CEEF0C629447B4522F751 = {
 						DevelopmentTeam = F4P3T9JYP2;
 						ProvisioningStyle = Automatic;
 					};
@@ -285,6 +355,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				E34CEEF0C629447B4522F751 /* Daybook-macOS */,
 				AA7ACBDAB540A363CC361FBE /* Daybook-iOS */,
 				4EACDDA6EF923B44FACBE085 /* DaybookWidget */,
 			);
@@ -300,6 +371,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A72B49E6DDE754085E16053F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F060CE75DA0E923883000F20 /* AppIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -309,8 +388,11 @@
 			files = (
 				A780F8F1566799C42C2FE547 /* AlertScheduler.swift in Sources */,
 				53C70BFAADA38145D2E585B5 /* BriefNotifier.swift in Sources */,
+				B772F8D4A39130025A92E0CE /* BriefPageView.swift in Sources */,
 				D371458FE3C223E51ED6D905 /* BriefView.swift in Sources */,
 				7B2169EB831224D5C91146EE /* CalendarStore.swift in Sources */,
+				96FFF08CF2231697FDBABDDF /* CloudSync.swift in Sources */,
+				F0EF9F9D58C145378CBFA9EE /* DayPanel.swift in Sources */,
 				048A42C728F38A1AA68819F3 /* DaybookiOSApp.swift in Sources */,
 				FD762F35906FAB2679801A42 /* DemoSeed.swift in Sources */,
 				C2C81CDBE0AE5646733AFA3F /* EKConvert.swift in Sources */,
@@ -319,14 +401,36 @@
 				20F0206564113216E07D334D /* LeaveBy.swift in Sources */,
 				E9AC68922F5DFDF402DD0948 /* MenuBar.swift in Sources */,
 				DC3498599407548E70C92E28 /* NextUp.swift in Sources */,
+				18E41FB9539D17DCDC5DA5A3 /* PushDelegate.swift in Sources */,
 				1C1EDA913C9301BA92A5F41F /* Shared.swift in Sources */,
 				7315CA1E1F0DE3F78F8EEE07 /* SleepReader.swift in Sources */,
 				0631E5EAE73988CCA101F0CA /* Spotlight.swift in Sources */,
+				5059CB27B43AE0DC076334FF /* SunLocation.swift in Sources */,
 				FBFB8A7CCC5C7B1A50B30797 /* TabSwipe.swift in Sources */,
 				7878882AC0EB17A34296F358 /* TimeView.swift in Sources */,
 				D31E72B666648C0B9E78D5F4 /* Views.swift in Sources */,
 				231F5BF442886BEF4A92CA6E /* WeekGrid.swift in Sources */,
 				D768C4035C44FC837F45771A /* WorkCollector.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		69172D8FFF776BBF3AF63F9E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				171BC0129692B2D45DA99DA1 /* AlertScheduler.swift in Sources */,
+				B9BF106E62083242CDAC19BB /* BriefView.swift in Sources */,
+				DDE6DFF7BB5B9225F52C1903 /* CalendarStore.swift in Sources */,
+				029997EC3A5633B765C254D0 /* CloudSync.swift in Sources */,
+				9DA5FE8644A2AF38CDCD64C4 /* EKConvert.swift in Sources */,
+				0EE19B3A364BF1B1F880A2E0 /* MailReader.swift in Sources */,
+				2394FBD06393251198B9E97E /* MenuBar.swift in Sources */,
+				6024F132F2C8B203E05B2648 /* SunLocation.swift in Sources */,
+				80C2B7B75F5AEAA36F3DA853 /* TimeView.swift in Sources */,
+				C016C9873667C9BF26F58D12 /* Views.swift in Sources */,
+				5653672BDAB3321D6B7852C3 /* WeekGrid.swift in Sources */,
+				D0CC03F10811A61671FFE785 /* WorkCollector.swift in Sources */,
+				5A94A4D69908E345D7D29C18 /* main.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -371,7 +475,7 @@
 				PRODUCT_NAME = Daybook;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -392,7 +496,7 @@
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -413,7 +517,29 @@
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8B8EF7565CEB3CD26E7CD52E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Resources/Daybook.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = F4P3T9JYP2;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.masonkimball.Daybook;
+				PRODUCT_NAME = Daybook;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
@@ -435,7 +561,7 @@
 				PRODUCT_NAME = Daybook;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -485,10 +611,10 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
@@ -547,14 +673,36 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		EAF9E3549C151CA785F84AAB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Resources/Daybook.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = F4P3T9JYP2;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.masonkimball.Daybook;
+				PRODUCT_NAME = Daybook;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -588,6 +736,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		FAA03C5C02572033E85C8786 /* Build configuration list for PBXNativeTarget "Daybook-macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EAF9E3549C151CA785F84AAB /* Debug */,
+				8B8EF7565CEB3CD26E7CD52E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -598,6 +755,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		8E7E082272FDC9A0299BAE6F /* DaybookCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DaybookCore;
+		};
 		CD54E913B6DA5FAF988AE49A /* DaybookCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DaybookCore;

@@ -9,13 +9,35 @@ import SwiftUI
 // messages from every account in Apple Mail.
 if CommandLine.arguments.contains("--post-brief") {
     // The morning-brief task runs `open -n -g -a Daybook --args --post-brief` after
-    // writing brief.md. That puts the brief in Reminders for the iPhone app, then quits.
+    // writing brief.md and brief.html. That puts the brief in Reminders for the
+    // iPhone app, then quits.
     Task { @MainActor in
         let store = CalendarStore()
         await store.checkAccess()
         let file = DailySummary.folder.appending(path: "brief.md")
         guard let markdown = try? String(contentsOf: file, encoding: .utf8), !markdown.isEmpty else { exit(1) }
-        exit(await store.postBrief(markdown) ? 0 : 1)
+        // The drawn page goes too, so the iPhone can show it, if it's today's.
+        let page = Brief.file
+        let written = (try? page.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        let html = written.map(Calendar.current.isDateInToday) == true ? try? String(contentsOf: page, encoding: .utf8) : nil
+        exit(await store.postBrief(markdown, html: html) ? 0 : 1)
+    }
+    let app = NSApplication.shared
+    app.setActivationPolicy(.prohibited)
+    app.run()
+} else if CommandLine.arguments.contains("--make-cloud-schema") {
+    // For a build on iCloud's development database (see README): saves one record
+    // with every field, which makes the record type there, to deploy to production
+    // in the CloudKit Console. Production won't make new types itself. Touches
+    // nothing else, so it needs no Calendars or Reminders access.
+    Task { @MainActor in
+        guard let cloud = CloudSync.shared else { exit(1) }
+        await cloud.resetForOtherDatabase()
+        let ok = await cloud.save(.brief(date: "2000-01-01"), body: "Schema check")
+        await cloud.delete { $0 == .brief(date: "2000-01-01") }
+        await cloud.resetForOtherDatabase()
+        if !ok, let problem = await cloud.lastProblem { print(problem) }
+        exit(ok ? 0 : 1)
     }
     let app = NSApplication.shared
     app.setActivationPolicy(.prohibited)
@@ -28,7 +50,13 @@ if CommandLine.arguments.contains("--post-brief") {
         await store.checkAccess()
         await store.reload()
         let report = store.timeReport(weekOf: TimeReport.weekStart(of: .now))
-        let lines = ["reminders: \(store.reminderAccess)", "events: \(store.eventAccess)",
+        let cloudEntries = await CloudSync.shared?.entries()
+        let cloudProblem = await CloudSync.shared?.lastProblem
+        let kinds = Dictionary((cloudEntries ?? []).map { (URL(string: $0.marker)?.host() ?? "?", 1) }, uniquingKeysWith: +)
+            .sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")
+        let lines = ["icloud: " + (cloudEntries.map { "\($0.count) records (\(kinds))" } ?? "unavailable") + (cloudProblem.map { " (last problem: \($0))" } ?? ""),
+                     "icloud push: " + (UserDefaults.standard.string(forKey: "cloudSubscription") ?? "not set up"),
+                     "reminders: \(store.reminderAccess)", "events: \(store.eventAccess)",
                      "sleep nights: \(store.sleepNights.count), newest ends \(store.sleepNights.last?.end.formatted() ?? "-")",
                      "this week slept: \(report.days.map { $0.slept.map { String(format: "%.1f", $0) } ?? "-" })",
                      "work sessions: \(store.workSessions.count)"]
@@ -170,8 +198,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.post(name: .daybookShow, object: view)
     }
 
+    /// A change in iCloud: fetch it.
+    func application(_ application: NSApplication, didReceiveRemoteNotification userInfo: [String: Any]) {
+        Task { await store.reload() }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         hotKey = HotKey(key: kVK_Space, modifiers: controlKey | optionKey) { [store] in QuickAddPanel.show(store: store) }
+        // Where the Mac is, for today's sunrise and sunset (asks the first time).
+        SunLocation.shared.update { [store] in store.exportSummary() }
+        // iCloud tells the Mac when the iPhone changes something (sleep, done marks).
+        NSApp.registerForRemoteNotifications()
+        Task { await CloudSync.shared?.subscribe() }
         Task {
             await store.checkAccess()
             await store.refreshWork()
@@ -183,6 +221,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 await store.reload()
                 rounds += 1
                 if rounds % 4 == 0 {
+                    SunLocation.shared.update { [store] in store.exportSummary() }
                     await store.refreshWork()
                     Self.refreshBillsIfStale()
                 }

@@ -62,7 +62,7 @@ struct ContentView: View {
             ToolbarItem {
                 Button { showingBrief = true } label: { Label("Morning Brief", systemImage: "sun.horizon") }
                     .help("Today\u{2019}s morning brief")
-                    .disabled(!Brief.exists)
+                    .disabled(!Brief.exists && Brief.past.isEmpty)
             }
             #endif
             ToolbarItem {
@@ -79,7 +79,7 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: .daybookShow)) { note in
             guard let view = note.object as? String else { return }
             if view == "brief" {
-                if Brief.exists { showingBrief = true }
+                if Brief.exists || !Brief.past.isEmpty { showingBrief = true }
             } else if let match = Tab.allCases.first(where: { $0.rawValue.lowercased() == view.lowercased() }) {
                 query = ""
                 tab = match
@@ -1263,6 +1263,8 @@ struct MonthView: View {
     let store: CalendarStore
     /// Goes up to come back to this month with today picked (tapping the open tab).
     var jumpToToday = 0
+    /// A day to open, from outside (the iPad's day panel).
+    var showDay: Date? = nil
     @State private var month = Date.now
     @State private var selected = Calendar.current.startOfDay(for: .now)
     /// The day a long press asked for a new event on.
@@ -1308,6 +1310,13 @@ struct MonthView: View {
             EventEditor(store: store, on: newEventDay)
         }
         .onChange(of: jumpToToday) { withAnimation(.snappy) { showToday() } }
+        .onChange(of: showDay, initial: true) {
+            guard let showDay else { return }
+            withAnimation(.snappy) {
+                month = showDay
+                selected = Calendar.current.startOfDay(for: showDay)
+            }
+        }
         .onAppear { store.extraRange = grid.range }
         .onChange(of: month) { store.extraRange = MonthGrid(containing: month).range }
     }
@@ -2088,7 +2097,8 @@ struct PermissionView: View {
 // MARK: Morning brief (text)
 
 /// The morning brief as text, as the scheduled task posts it to Reminders for the
-/// iPhone. (The Mac shows the full drawn page instead; see BriefView.swift.)
+/// iPhone, which shows it when the drawn page didn't come too. (The Mac shows the
+/// page from its file; see BriefView.swift.)
 struct BriefTextView: View {
     let markdown: String
 
@@ -2147,7 +2157,7 @@ struct BriefPopup: View {
 
     var body: some View {
         NavigationStack {
-            BriefTextView(markdown: brief.markdown)
+            briefView(brief)
                 .navigationTitle(BriefMarkdown.isWeekly(brief.markdown) ? "Week Ahead" : "Morning Brief")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) { Button("Got It") { dismiss() } }
@@ -2167,7 +2177,7 @@ struct BriefHistoryView: View {
         NavigationStack {
             List(briefs) { brief in
                 NavigationLink {
-                    BriefTextView(markdown: brief.markdown)
+                    briefView(brief)
                         .navigationTitle(BriefTextView.label(brief.date))
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
@@ -2194,6 +2204,16 @@ struct BriefHistoryView: View {
             }
         }
     }
+}
+
+/// A brief as the iPhone shows it: the drawn page when there is one (see
+/// BriefPageView), else the text.
+@MainActor @ViewBuilder private func briefView(_ brief: CalendarStore.PostedBrief) -> some View {
+    #if os(iOS)
+    BriefContent(brief: brief)
+    #else
+    BriefTextView(markdown: brief.markdown)
+    #endif
 }
 
 extension View {

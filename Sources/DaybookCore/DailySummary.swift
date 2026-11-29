@@ -15,8 +15,11 @@ public struct DailySummary: Codable, Sendable {
     public let freeToday: [DateInterval]
     /// Priorities set on events in Daybook, by event id.
     public let eventPriorities: [String: Priority]
+    /// Today's sunrise and sunset where the Mac is, when it knows.
+    public let sun: Sun.Times?
 
-    public init(now: Date, events: [AgendaItem], tasks: [TaskItem], eventPriorities: [String: Priority] = [:], calendar: Calendar = .current) {
+    public init(now: Date, events: [AgendaItem], tasks: [TaskItem], eventPriorities: [String: Priority] = [:],
+                sun: Sun.Times? = nil, calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today)!
         let dayAfter = calendar.date(byAdding: .day, value: 2, to: today)!
@@ -32,6 +35,7 @@ public struct DailySummary: Codable, Sendable {
         upcoming = events.filter { $0.isAllDay && $0.start >= dayAfter && $0.start < twoWeeks }.sorted(by: Self.order)
         freeToday = FreeTime.blocks(on: today, events: events, now: now, calendar: calendar)
         self.eventPriorities = eventPriorities
+        self.sun = sun
     }
 
     static func order(_ a: AgendaItem, _ b: AgendaItem) -> Bool {
@@ -55,6 +59,10 @@ public struct DailySummary: Codable, Sendable {
             return text + " [\(task.list)]"
         }
         var out = ["# Daybook: \(day.string(from: generatedAt))", ""]
+        if let sun {
+            let place = sun.place.map { " in \($0)" } ?? ""
+            out += ["Sunrise \(time.string(from: sun.rise)), sunset \(time.string(from: sun.set))\(place)", ""]
+        }
         out += ["## Today"] + (today.isEmpty ? ["- Nothing on the calendar"] : today.map(line)) + [""]
         if !tasksOverdue.isEmpty { out += ["## Overdue tasks"] + tasksOverdue.map(taskLine) + [""] }
         if !freeToday.isEmpty {

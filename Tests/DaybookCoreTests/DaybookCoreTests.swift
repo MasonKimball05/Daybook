@@ -1,3 +1,4 @@
+import CloudKit
 import Foundation
 import Testing
 @testable import DaybookCore
@@ -92,6 +93,17 @@ func event(_ title: String, _ start: Date, _ end: Date, allDay: Bool = false, ca
         TaskItem(id: "3", title: "Read a book", due: nil),
         TaskItem(id: "4", title: "Done thing", due: at(10, 6), isCompleted: true),
     ]
+
+    @Test func sunriseAndSunsetLine() {
+        let sun = Sun.Times(rise: at(10, 6, 6, 32), set: at(10, 6, 18, 5))
+        let text = DailySummary(now: now, events: [], tasks: [], sun: sun, calendar: cal).markdown(calendar: cal, timeZone: cal.timeZone)
+        #expect(text.contains("Sunrise 6:32\u{202F}AM, sunset 6:05\u{202F}PM") || text.contains("Sunrise 6:32 AM, sunset 6:05 PM"))
+        let placed = Sun.Times(rise: sun.rise, set: sun.set, place: "Birmingham, AL")
+        let named = DailySummary(now: now, events: [], tasks: [], sun: placed, calendar: cal).markdown(calendar: cal, timeZone: cal.timeZone)
+        #expect(named.contains("PM in Birmingham, AL"))
+        let none = DailySummary(now: now, events: [], tasks: [], calendar: cal).markdown(calendar: cal, timeZone: cal.timeZone)
+        #expect(!none.contains("Sunrise"))
+    }
 
     @Test func sortsEverythingIntoItsSection() {
         let summary = DailySummary(now: now, events: events, tasks: tasks, calendar: cal)
@@ -216,6 +228,34 @@ func event(_ title: String, _ start: Date, _ end: Date, allDay: Bool = false, ca
         // 11:30 PM in Chicago is already the next day in UTC.
         let date = calendar.date(from: DateComponents(year: 2026, month: 10, day: 7, hour: 23, minute: 30))!
         #expect(BriefNote.dayKey(date, calendar: calendar) == "2026-10-07")
+    }
+}
+
+@Suite struct BriefPageTests {
+    @Test func markerRoundTrips() {
+        let marker = DaybookMarker.briefPage(date: "2026-11-28")
+        #expect(marker.url.absoluteString == "daybook://brief-page?date=2026-11-28")
+        #expect(DaybookMarker(marker.url) == marker)
+        // A page reminder never reads as the text brief (what older phone apps show).
+        #expect(DaybookMarker(marker.url) != .brief(date: "2026-11-28"))
+    }
+
+    @Test func embeddedFontIsTakenOut() {
+        let font = String(repeating: "A", count: 80_000)
+        let html = """
+        <style>@font-face{font-family:"Fraunces";src:url(data:font/woff2;base64,\(font)) format("woff2")}</style>
+        <h1>Hi</h1><svg><path d="M0 1"/></svg>
+        """
+        let page = BriefPage.forPhone(html)
+        #expect(page.count < 300)
+        #expect(page.contains("src:local(\"Georgia\") format"))
+        #expect(page.contains("<svg><path d=\"M0 1\"/></svg>"))
+    }
+
+    @Test func storedPageReadsBack() {
+        let notes = BriefNote.composePage(date: "2026-11-28", html: "<p>Hi</p>\n")
+        #expect(DaybookMarker(url: nil, notes: notes) == .briefPage(date: "2026-11-28"))
+        #expect(BriefNote.body(notes) == "<p>Hi</p>")
     }
 }
 
@@ -820,6 +860,104 @@ func event(_ title: String, _ start: Date, _ end: Date, allDay: Bool = false, ca
         // Day two has last night's sleep but no bedtime: 8 AM (after the 8 AM wake-up) to 10 PM.
         #expect(report.days[1].free == 14)
         #expect(report.categories.first { $0.name == TimeReport.sleep }?.kind == .sleep)
+    }
+}
+
+@Suite struct SleepMergeTests {
+    func night(_ day: Int) -> Sleep.Night {
+        Sleep.Night(start: at(11, day - 1, 23), end: at(11, day, 7), asleep: 7 * 3600)
+    }
+
+    @Test func olderSharedCopyDoesNotReplaceFreshRead() {
+        // Same count (the 60 days rolled forward), but the shared copy lacks last night.
+        let fresh = (2...28).map(night)
+        let shared = (1...27).map(night)
+        #expect(Sleep.newer(shared, than: fresh) == fresh)
+    }
+
+    @Test func laterSharedCopyWins() {
+        let mine = (1...27).map(night)
+        let shared = (2...28).map(night)
+        #expect(Sleep.newer(shared, than: mine) == shared)
+    }
+
+    @Test func emptySides() {
+        let some = [night(5)]
+        #expect(Sleep.newer([], than: some) == some)
+        #expect(Sleep.newer(some, than: []) == some)
+    }
+}
+
+@Suite struct SunTests {
+    /// Local clock time on a day in a place, as "h:mm" in 24-hour form.
+    func clock(_ date: Date, _ zone: String) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: zone)!
+        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        return String(format: "%02d:%02d", parts.hour!, parts.minute!)
+    }
+
+    func check(_ zone: String, _ y: Int, _ m: Int, _ d: Int, lat: Double, lon: Double, rise: String, set: String) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: zone)!
+        let day = calendar.date(from: DateComponents(year: y, month: m, day: d))!
+        guard let times = Sun.times(on: day, latitude: lat, longitude: lon, calendar: calendar) else {
+            Issue.record("no times for \(zone)"); return
+        }
+        // Both on the day asked for, in that place's time zone.
+        #expect(calendar.isDate(times.rise, inSameDayAs: day))
+        #expect(calendar.isDate(times.set, inSameDayAs: day))
+        func minutes(_ text: String) -> Int { let p = text.split(separator: ":").map { Int($0)! }; return p[0] * 60 + p[1] }
+        #expect(abs(minutes(clock(times.rise, zone)) - minutes(rise)) <= 2, "rise \(clock(times.rise, zone)) vs \(rise)")
+        #expect(abs(minutes(clock(times.set, zone)) - minutes(set)) <= 2, "set \(clock(times.set, zone)) vs \(set)")
+    }
+
+    // Published times (timeanddate.com).
+    @Test func london() { check("Europe/London", 2026, 6, 21, lat: 51.5074, lon: -0.1278, rise: "04:43", set: "21:21") }
+    @Test func honolulu() { check("Pacific/Honolulu", 2026, 11, 28, lat: 21.3069, lon: -157.8583, rise: "06:50", set: "17:48") }
+    @Test func sydney() { check("Australia/Sydney", 2026, 1, 15, lat: -33.8688, lon: 151.2093, rise: "05:59", set: "20:08") }
+
+    @Test func polarNightHasNone() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Oslo")!
+        let day = calendar.date(from: DateComponents(year: 2026, month: 12, day: 21))!
+        #expect(Sun.times(on: day, latitude: 78.22, longitude: 15.65, calendar: calendar) == nil) // Longyearbyen
+    }
+}
+
+@Suite struct CloudRecordTests {
+    let zone = CKRecordZone.ID(zoneName: CloudRecord.zone)
+
+    @Test func roundTrips() throws {
+        let markers: [DaybookMarker] = [.brief(date: "2026-11-28"), .briefPage(date: "2026-11-28"), .sleep, .work,
+                                        .done(eventID: "AB12:CD/34 x"), .priority(eventID: "AB12:CD/34 x", level: 2)]
+        for marker in markers {
+            let record = try #require(CloudRecord.record(marker, body: "body of \(marker)", in: zone))
+            let back = try #require(CloudRecord.read(record))
+            #expect(back.marker == marker)
+            #expect(back.body == "body of \(marker)")
+        }
+    }
+
+    @Test func namesAreStableAndSafe() {
+        let done = CloudRecord.name(for: .done(eventID: "AB12:CD/34 x"))!
+        #expect(done == CloudRecord.name(for: .done(eventID: "AB12:CD/34 x")))
+        #expect(done.allSatisfy { $0.isLetter || $0.isNumber || $0 == "-" })
+        // One priority record per event, whatever the level.
+        #expect(CloudRecord.name(for: .priority(eventID: "e", level: 1)) == CloudRecord.name(for: .priority(eventID: "e", level: 3)))
+        #expect(CloudRecord.name(for: .brief(date: "2026-11-28")) != CloudRecord.name(for: .briefPage(date: "2026-11-28")))
+        #expect(CloudRecord.name(for: .canvas(assignment: "1")) == nil)
+        #expect(CloudRecord.record(.ready(date: "2026-11-28"), body: "", in: zone) == nil)
+    }
+
+    @Test func mergePrefersICloud() {
+        typealias E = (marker: DaybookMarker, body: String)
+        let reminders: [E] = [(.sleep, "old"), (.done(eventID: "a"), ""), (.ready(date: "x"), "")]
+        let cloud: [E] = [(.sleep, "new"), (.done(eventID: "b"), "")]
+        let merged = CloudRecord.merge(reminders: reminders, cloud: cloud, marker: \.marker)
+        #expect(merged.filter { $0.marker == .sleep }.map(\.body) == ["new"])
+        #expect(Set(merged.compactMap { if case .done(let id) = $0.marker { id } else { nil } }) == ["a", "b"])
+        #expect(merged.contains { $0.marker == .ready(date: "x") })
     }
 }
 

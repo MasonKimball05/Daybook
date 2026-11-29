@@ -8,6 +8,9 @@ import Foundation
 public enum DaybookMarker: Equatable, Sendable {
     case done(eventID: String)
     case brief(date: String) // "2026-10-07"
+    /// The brief's drawn page (the HTML the Mac shows), for the iPhone. Its own
+    /// reminder, so a phone app from before this reads the Markdown one as always.
+    case briefPage(date: String)
     case ready(date: String)
     /// A task made from a Canvas assignment (this one's on the task itself, in
     /// whatever list it's in, not in the Daybook list).
@@ -30,6 +33,9 @@ public enum DaybookMarker: Equatable, Sendable {
             components.queryItems = [URLQueryItem(name: "event", value: eventID)]
         case .brief(let date):
             components.host = "brief"
+            components.queryItems = [URLQueryItem(name: "date", value: date)]
+        case .briefPage(let date):
+            components.host = "brief-page"
             components.queryItems = [URLQueryItem(name: "date", value: date)]
         case .ready(let date):
             components.host = "ready"
@@ -57,6 +63,7 @@ public enum DaybookMarker: Equatable, Sendable {
         switch url.host() {
         case "done": guard let id = value("event") else { return nil }; self = .done(eventID: id)
         case "brief": guard let date = value("date") else { return nil }; self = .brief(date: date)
+        case "brief-page": guard let date = value("date") else { return nil }; self = .briefPage(date: date)
         case "ready": guard let date = value("date") else { return nil }; self = .ready(date: date)
         case "sleep": self = .sleep
         case "work": self = .work
@@ -91,6 +98,12 @@ public enum BriefNote {
     public static func body(_ notes: String?) -> String {
         guard let notes, let split = notes.firstIndex(of: "\n") else { return "" }
         return notes[split...].trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The brief's page as it's stored for the iPhone: the marker, a blank line,
+    /// then the page.
+    public static func composePage(date: String, html: String) -> String {
+        DaybookMarker.briefPage(date: date).url.absoluteString + "\n\n" + BriefPage.forPhone(html)
     }
 
     /// "2026-10-07" for a date, in the local time zone.
@@ -142,5 +155,15 @@ public enum BriefMarkdown {
         }
         flush()
         return blocks
+    }
+}
+
+/// The brief's page, made small enough to travel in a reminder's notes.
+public enum BriefPage {
+    /// Takes out embedded files (`data:` URLs, such as the 80 KB headline font):
+    /// the page names a fallback font, and the rest is a few KB of text and SVG.
+    public static func forPhone(_ html: String) -> String {
+        html.replacing(/url\(\s*["']?data:[^)]*\)/, with: "local(\"Georgia\")")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
