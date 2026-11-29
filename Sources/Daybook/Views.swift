@@ -9,7 +9,11 @@ struct ContentView: View {
     @State private var showingBrief = false
     @State private var addingEvent = false
     @State private var planning = false
+    /// The day panel on the left (the small month, next up, open time), shown or hidden.
+    @AppStorage("showsDayPanel") private var showsDayPanel = true
     #endif
+    /// The day picked in the day panel, for Month to open.
+    @State private var monthDay: Date?
 
     enum Tab: String, CaseIterable, Identifiable {
         case today = "Today", week = "Week", month = "Month", agenda = "Agenda", tasks = "Tasks", time = "Time"
@@ -17,6 +21,29 @@ struct ContentView: View {
     }
 
     var body: some View {
+        #if os(macOS)
+        HStack(spacing: 0) {
+            if showsDayPanel && (store.eventAccess == .granted || store.reminderAccess == .granted) {
+                DayPanel(store: store) { day in
+                    query = ""
+                    if Calendar.current.isDateInToday(day) {
+                        tab = .today
+                    } else {
+                        monthDay = day
+                        tab = .month
+                    }
+                }
+                .frame(width: 250)
+                Divider()
+            }
+            main
+        }
+        #else
+        main
+        #endif
+    }
+
+    private var main: some View {
         Group {
             if (store.eventAccess == .granted || store.reminderAccess == .granted) && !query.isEmpty {
                 SearchResultsView(store: store, query: query)
@@ -30,7 +57,7 @@ struct ContentView: View {
                 #endif
                 case .agenda: DayListView(store: store, start: .now, days: 7)
                 case .time: TimeView(store: store)
-                case .month: MonthView(store: store)
+                case .month: MonthView(store: store, showDay: monthDay)
                 case .tasks: TasksView(store: store)
                 }
             } else {
@@ -50,6 +77,13 @@ struct ContentView: View {
                 .frame(width: 440)
             }
             #if os(macOS)
+            ToolbarItem(placement: .navigation) {
+                Button { withAnimation(.snappy) { showsDayPanel.toggle() } } label: {
+                    Label(showsDayPanel ? "Hide Day Panel" : "Show Day Panel", systemImage: "sidebar.left")
+                }
+                .keyboardShortcut("0", modifiers: [.command, .option])
+                .help(showsDayPanel ? "Hide the day panel (\u{2325}\u{2318}0)" : "Show the day panel (\u{2325}\u{2318}0)")
+            }
             ToolbarItem {
                 Button { planning = true } label: { Label("Plan My Day", systemImage: "wand.and.stars") }
                     .help("Fit today\u{2019}s tasks into your free time")
@@ -321,11 +355,9 @@ struct NowRow: View {
 struct DoneButton: View {
     let done: Bool
     let action: () -> Void
-    /// Counts taps, so the haptic follows a tap here and not a change synced from the Mac.
-    @State private var taps = 0
 
     var body: some View {
-        Button { taps += 1; action() } label: {
+        Button { action() } label: {
             Image(systemName: done ? "checkmark.circle.fill" : "circle")
                 .font(.title3)
                 .foregroundStyle(done ? Color.green : Color.secondary)
@@ -333,7 +365,6 @@ struct DoneButton: View {
         }
         .buttonStyle(.plain)
         .help(done ? "Mark not done" : "Mark done")
-        .sensoryFeedback(done ? .selection : .success, trigger: taps)
     }
 }
 
@@ -342,7 +373,6 @@ struct EventRow: View {
     let item: AgendaItem
     @State private var showingDetails = false
     /// Counts swipes to Done, for a tap you can feel.
-    @State private var swipedDone = 0
 
     var body: some View {
         let done = store.isDone(item)
@@ -408,12 +438,11 @@ struct EventRow: View {
         #endif
         // Swipe right to check it off, like Mail's swipe to mark read.
         .swipeActions(edge: .leading) {
-            Button { swipedDone += 1; store.setDone(item, !done) } label: {
+            Button { store.setDone(item, !done) } label: {
                 Label(done ? "Not Done" : "Done", systemImage: done ? "arrow.uturn.backward" : "checkmark")
             }
             .tint(done ? .gray : .green)
         }
-        .sensoryFeedback(.success, trigger: swipedDone)
         .contextMenu {
             Button("Show Details") { showingDetails = true }
             Button(done ? "Mark Not Done" : "Mark Done") { store.setDone(item, !done) }
@@ -1319,6 +1348,10 @@ struct MonthView: View {
         }
         .onAppear { store.extraRange = grid.range }
         .onChange(of: month) { store.extraRange = MonthGrid(containing: month).range }
+        #if os(iOS)
+        // A tick as the month turns.
+        .sensoryFeedback(.selection, trigger: Calendar.current.dateComponents([.year, .month], from: month))
+        #endif
     }
 
     private func header(_ grid: MonthGrid) -> some View {
@@ -1518,9 +1551,6 @@ struct TaskRow: View {
     @State private var editingDate = false
     @State private var showingDetails = false
     /// Count the swipe actions, for a tap you can feel with each.
-    @State private var swipedDone = 0
-    @State private var swipedLater = 0
-    @State private var swipedDelete = 0
 
     var body: some View {
         HStack(spacing: 10) {
@@ -1568,23 +1598,20 @@ struct TaskRow: View {
         // Swipe right to check it off; swipe left to put it off a day or delete it
         // (the undo banner brings a deleted task back).
         .swipeActions(edge: .leading) {
-            Button { swipedDone += 1; store.setDone(task, !task.isCompleted) } label: {
+            Button { store.setDone(task, !task.isCompleted) } label: {
                 Label(task.isCompleted ? "Not Done" : "Done", systemImage: task.isCompleted ? "arrow.uturn.backward" : "checkmark")
             }
             .tint(task.isCompleted ? .gray : .green)
         }
         .swipeActions(edge: .trailing) {
-            Button(role: .destructive) { swipedDelete += 1; store.delete(task) } label: { Label("Delete", systemImage: "trash") }
+            Button(role: .destructive) { store.delete(task) } label: { Label("Delete", systemImage: "trash") }
             if !task.isCompleted {
-                Button { swipedLater += 1; store.setDue(task, tomorrow, hasTime: task.dueHasTime) } label: {
+                Button { store.setDue(task, tomorrow, hasTime: task.dueHasTime) } label: {
                     Label("Tomorrow", systemImage: "arrow.turn.up.right")
                 }
                 .tint(.orange)
             }
         }
-        .sensoryFeedback(.success, trigger: swipedDone)
-        .sensoryFeedback(.impact(weight: .light), trigger: swipedLater)
-        .sensoryFeedback(.impact(weight: .heavy), trigger: swipedDelete)
         .contextMenu {
             Button("Show Details") { showingDetails = true }
             Button(task.isCompleted ? "Mark Not Done" : "Mark Done") { store.setDone(task, !task.isCompleted) }

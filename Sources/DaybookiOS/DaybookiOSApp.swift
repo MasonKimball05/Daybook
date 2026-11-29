@@ -162,6 +162,18 @@ struct DaybookiOSApp: App {
                     PermissionView(store: store)
                 }
             }
+            // What you just did, felt: see CalendarStore.Haptic.
+            .sensoryFeedback(trigger: store.haptic) { _, haptic in
+                switch haptic?.kind {
+                case .done: .success
+                case .undone, .moved, .undo: .impact(weight: .light)
+                case .added: .impact(weight: .medium)
+                case .priority: .selection
+                case .deleted: .impact(weight: .heavy)
+                case .failed: .error
+                case nil: nil
+                }
+            }
             .task {
                 #if DEBUG && targetEnvironment(simulator)
                 await DemoSeed.runIfAsked()

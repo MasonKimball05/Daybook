@@ -175,7 +175,21 @@ final class CalendarStore {
         let version: String
         var id: String { date }
     }
-    private(set) var lastError: String?
+    private(set) var lastError: String? {
+        didSet { if lastError != nil { buzz(.failed) } }
+    }
+
+    /// A haptic for what was just done here: checking off, adding, moving,
+    /// deleting, undoing, or something failing. The iPhone and iPad play it (see
+    /// DaybookiOSApp); only things done on this device set it, never a change
+    /// synced from another, so nothing buzzes on its own.
+    struct Haptic: Equatable {
+        enum Kind { case done, undone, added, moved, priority, deleted, undo, failed }
+        let kind: Kind
+        let id = UUID()
+    }
+    private(set) var haptic: Haptic?
+    func buzz(_ kind: Haptic.Kind) { haptic = Haptic(kind: kind) }
     /// Daybook's records in iCloud (nil in builds without iCloud).
     @ObservationIgnored private let cloud = CloudSync.shared
 
@@ -217,6 +231,7 @@ final class CalendarStore {
         let action = undoAction
         undoAction = nil
         action?.undo()
+        buzz(.undo)
     }
 
     func dismissUndo() { undoAction = nil }
@@ -464,6 +479,7 @@ final class CalendarStore {
     /// Adds a task from typed text ("submit report friday 3pm") to the default Reminders list.
     /// A date picked in the app (`due`) wins over one typed in the text.
     func addTask(_ text: String, due picked: Date? = nil, hasTime pickedHasTime: Bool = false) {
+        buzz(.added)
         let parsed = QuickAdd.parse(text)
         guard !parsed.title.isEmpty, let list = store.defaultCalendarForNewReminders() else { return }
         let reminder = EKReminder(eventStore: store)
@@ -480,6 +496,7 @@ final class CalendarStore {
 
     /// Gives a task a new date (or none). It shows on that day in the calendar views.
     func setDue(_ task: TaskItem, _ due: Date?, hasTime: Bool) {
+        buzz(.moved)
         guard let reminder = store.calendarItem(withIdentifier: task.id) as? EKReminder else { return }
         Self.setDue(due, hasTime: hasTime, on: reminder)
         save(reminder)
@@ -488,6 +505,7 @@ final class CalendarStore {
     /// Overdue tasks, all due today. Without their times: an earlier time today
     /// would leave them overdue still. Undo puts every date back.
     func moveToToday(_ tasks: [TaskItem]) {
+        buzz(.moved)
         let today = Calendar.current.startOfDay(for: .now)
         var before: [(id: String, due: Date?, hasTime: Bool)] = []
         for task in tasks {
@@ -528,6 +546,7 @@ final class CalendarStore {
     }
 
     func setPriority(_ task: TaskItem, _ priority: Priority) {
+        buzz(.priority)
         guard let reminder = store.calendarItem(withIdentifier: task.id) as? EKReminder else { return }
         reminder.priority = priority.reminderPriority
         save(reminder)
@@ -719,6 +738,7 @@ final class CalendarStore {
     /// counts in the weekly recap under its own name.
     @discardableResult
     func logActivity(_ title: String, from start: Date, to end: Date) -> Bool {
+        buzz(.added)
         let name = title.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty, end > start, let calendar = timeLogCalendar() else { return false }
         let event = EKEvent(eventStore: store)
@@ -896,6 +916,7 @@ final class CalendarStore {
 
     @discardableResult
     func save(_ draft: TaskDraft, for task: TaskItem) -> Bool {
+        buzz(.added)
         guard let reminder = store.calendarItem(withIdentifier: task.id) as? EKReminder else { return false }
         reminder.title = draft.title.trimmingCharacters(in: .whitespaces)
         reminder.notes = draft.notes.isEmpty ? nil : draft.notes
@@ -921,6 +942,7 @@ final class CalendarStore {
     }
 
     func delete(_ task: TaskItem) {
+        buzz(.deleted)
         guard let reminder = store.calendarItem(withIdentifier: task.id) as? EKReminder else { return }
         let copy = draft(for: task)
         do {
@@ -972,6 +994,7 @@ final class CalendarStore {
 
     /// Removes events Daybook just made (an undo of blocking time or a day plan).
     func removeEvents(_ identifiers: [String]) {
+        buzz(.deleted)
         for id in identifiers {
             if let event = store.event(withIdentifier: id) { try? store.remove(event, span: .thisEvent, commit: true) }
         }
@@ -1015,6 +1038,7 @@ final class CalendarStore {
 
     /// Checks a task off, or (for one completed today) un-checks it.
     func setDone(_ task: TaskItem, _ done: Bool, undoable: Bool = true) {
+        buzz(done ? .done : .undone)
         guard let reminder = store.calendarItem(withIdentifier: task.id) as? EKReminder else { return }
         reminder.isCompleted = done
         save(reminder)
@@ -1041,6 +1065,7 @@ final class CalendarStore {
     /// An event's priority lives in the Daybook list, like done marks, since
     /// events have no priority of their own and many calendars are read-only.
     func setPriority(_ item: AgendaItem, _ priority: Priority) {
+        buzz(.priority)
         eventPriorities[item.id] = priority == .none ? nil : priority // show it right away
         Task {
             let id = item.id
@@ -1063,6 +1088,7 @@ final class CalendarStore {
     /// Marks a calendar event done (or not) with a completed reminder in the
     /// Daybook list. The event itself is never changed.
     func setDone(_ item: AgendaItem, _ done: Bool, undoable: Bool = true) {
+        buzz(done ? .done : .undone)
         if undoable {
             offerUndo(done ? "Marked \u{201C}\(item.title)\u{201D} done" : "Marked \u{201C}\(item.title)\u{201D} not done") { [weak self] in
                 self?.setDone(item, !done, undoable: false)
@@ -1280,6 +1306,7 @@ final class CalendarStore {
     /// Blocks out time for a task: an event with its name at the start of `block`,
     /// an hour long or the whole block if that's shorter. The task itself stays open.
     func blockTime(for task: TaskItem, in block: DateInterval) {
+        buzz(.added)
         var draft = newDraft(at: block.start, until: block.end)
         draft.title = task.title
         draft.notes = "Time for a task in Daybook."
@@ -1297,6 +1324,7 @@ final class CalendarStore {
     /// Puts a day plan on the calendar: one event per task, named after it.
     @discardableResult
     func schedule(_ slots: [DayPlanner.Slot]) -> Int {
+        buzz(.added)
         var saved: [String] = []
         for slot in slots {
             var draft = newDraft(at: slot.start)
@@ -1332,6 +1360,7 @@ final class CalendarStore {
     /// changes this and every later one; otherwise just this one.
     @discardableResult
     func save(_ draft: EventDraft, editing item: AgendaItem? = nil, futureToo: Bool = false) -> Bool {
+        buzz(.added)
         let event: EKEvent
         if let item {
             guard let existing = ekEvents[item.id] else { return false }
@@ -1361,6 +1390,7 @@ final class CalendarStore {
     }
 
     func delete(_ item: AgendaItem, futureToo: Bool = false) {
+        buzz(.deleted)
         guard let event = ekEvents[item.id] else { return }
         // A single event can come back as a copy; a run of repeats can't.
         let copy = event.hasRecurrenceRules ? nil : draft(for: item)
@@ -1380,6 +1410,7 @@ final class CalendarStore {
     /// time, all day on a bare date, or at the next hour with no date at all.
     /// A picked date wins over a typed one; `day` is used when there's neither.
     func addEvent(_ text: String, picked: (due: Date, hasTime: Bool)? = nil, day: Date? = nil) {
+        buzz(.added)
         let parsed = QuickAdd.parse(text)
         guard !parsed.title.isEmpty else { return }
         var draft = newDraft(on: day)

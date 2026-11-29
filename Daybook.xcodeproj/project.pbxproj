@@ -14,12 +14,14 @@
 		171BC0129692B2D45DA99DA1 /* AlertScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 787CC7E15F1A861262AEE79D /* AlertScheduler.swift */; };
 		18E41FB9539D17DCDC5DA5A3 /* PushDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15DFBAE32FDE942251F354CA /* PushDelegate.swift */; };
 		19B0FDFA330F9A199B8FDC47 /* QuickAddControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6AF2AEEA5F7E45E16415CB0 /* QuickAddControl.swift */; };
+		1C1BB32112684500AB2CEB82 /* DayPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D9E70329BD1E2D5C4E2EBFF /* DayPanel.swift */; };
 		1C1EDA913C9301BA92A5F41F /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = E19D254C398C6CA093C950C7 /* Shared.swift */; };
 		1EE58AFE58C76C84AE58113C /* EKConvert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FE2C1366995EC5886CEC190 /* EKConvert.swift */; };
 		20F0206564113216E07D334D /* LeaveBy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D1477FC970206BF267FD0F /* LeaveBy.swift */; };
 		231F5BF442886BEF4A92CA6E /* WeekGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CF36DDCC7921B3273D8CABE /* WeekGrid.swift */; };
 		2394FBD06393251198B9E97E /* MenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AFB3DDC1B842BA575794074 /* MenuBar.swift */; };
 		2C483D92870370842B9004AC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC971D973DAA09ADF9D56BC0 /* Assets.xcassets */; };
+		2F939A0682E3BE647E163FF6 /* DayPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D9E70329BD1E2D5C4E2EBFF /* DayPanel.swift */; };
 		4305AA9C8155F4BB7A02C469 /* DaybookWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 556ED4D54B38B3C209888739 /* DaybookWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5059CB27B43AE0DC076334FF /* SunLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 343D53D13BD3E640976FEB9B /* SunLocation.swift */; };
 		53C70BFAADA38145D2E585B5 /* BriefNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C3CD99AA2E48E09C3875154 /* BriefNotifier.swift */; };
@@ -52,7 +54,6 @@
 		E9AC68922F5DFDF402DD0948 /* MenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AFB3DDC1B842BA575794074 /* MenuBar.swift */; };
 		EDCD7CB7BC36A382C314269C /* DaybookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8E7E082272FDC9A0299BAE6F /* DaybookCore */; };
 		F060CE75DA0E923883000F20 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 7AE32EA7FF3AB85318B27851 /* AppIcon.icns */; };
-		F0EF9F9D58C145378CBFA9EE /* DayPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B92577226AB1CA26F0D8E5 /* DayPanel.swift */; };
 		FBFB8A7CCC5C7B1A50B30797 /* TabSwipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F302B3087BAD2CAF7E57F56 /* TabSwipe.swift */; };
 		FD762F35906FAB2679801A42 /* DemoSeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9477E627F3675E6FF4E75756 /* DemoSeed.swift */; };
 		FE5027B48244DBA34B8B2F45 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = E19D254C398C6CA093C950C7 /* Shared.swift */; };
@@ -85,9 +86,9 @@
 /* Begin PBXFileReference section */
 		05C056F861015193682754DD /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
 		0EEE58F5E83F78568F2DC08F /* CalendarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStore.swift; sourceTree = "<group>"; };
-		13B92577226AB1CA26F0D8E5 /* DayPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayPanel.swift; sourceTree = "<group>"; };
 		15DFBAE32FDE942251F354CA /* PushDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushDelegate.swift; sourceTree = "<group>"; };
 		1C3CD99AA2E48E09C3875154 /* BriefNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefNotifier.swift; sourceTree = "<group>"; };
+		1D9E70329BD1E2D5C4E2EBFF /* DayPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayPanel.swift; sourceTree = "<group>"; };
 		24B35A69061D1C83674B08D7 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		343D53D13BD3E640976FEB9B /* SunLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SunLocation.swift; sourceTree = "<group>"; };
 		37B53994303E2831C334871A /* daybook */ = {isa = PBXFileReference; lastKnownFileType = folder; name = daybook; path = .; sourceTree = SOURCE_ROOT; };
@@ -215,7 +216,6 @@
 				1C3CD99AA2E48E09C3875154 /* BriefNotifier.swift */,
 				EBCB2E1D6BD3F3296B6F0039 /* BriefPageView.swift */,
 				A9E8A05E1DEF79482A06DCE1 /* DaybookiOSApp.swift */,
-				13B92577226AB1CA26F0D8E5 /* DayPanel.swift */,
 				9477E627F3675E6FF4E75756 /* DemoSeed.swift */,
 				ACC8BA62516E3E533244FD35 /* FocusFilter.swift */,
 				EA916A4736BBB2B32D8E714F /* Intents.swift */,
@@ -237,6 +237,7 @@
 				B89BC77C2159A3CC3E777DB1 /* BriefView.swift */,
 				0EEE58F5E83F78568F2DC08F /* CalendarStore.swift */,
 				24B35A69061D1C83674B08D7 /* CloudSync.swift */,
+				1D9E70329BD1E2D5C4E2EBFF /* DayPanel.swift */,
 				3FE2C1366995EC5886CEC190 /* EKConvert.swift */,
 				CB44628EE442F8195A4AFD76 /* MailReader.swift */,
 				7443419A34034F046CE24616 /* main.swift */,
@@ -392,7 +393,7 @@
 				D371458FE3C223E51ED6D905 /* BriefView.swift in Sources */,
 				7B2169EB831224D5C91146EE /* CalendarStore.swift in Sources */,
 				96FFF08CF2231697FDBABDDF /* CloudSync.swift in Sources */,
-				F0EF9F9D58C145378CBFA9EE /* DayPanel.swift in Sources */,
+				2F939A0682E3BE647E163FF6 /* DayPanel.swift in Sources */,
 				048A42C728F38A1AA68819F3 /* DaybookiOSApp.swift in Sources */,
 				FD762F35906FAB2679801A42 /* DemoSeed.swift in Sources */,
 				C2C81CDBE0AE5646733AFA3F /* EKConvert.swift in Sources */,
@@ -422,6 +423,7 @@
 				B9BF106E62083242CDAC19BB /* BriefView.swift in Sources */,
 				DDE6DFF7BB5B9225F52C1903 /* CalendarStore.swift in Sources */,
 				029997EC3A5633B765C254D0 /* CloudSync.swift in Sources */,
+				1C1BB32112684500AB2CEB82 /* DayPanel.swift in Sources */,
 				9DA5FE8644A2AF38CDCD64C4 /* EKConvert.swift in Sources */,
 				0EE19B3A364BF1B1F880A2E0 /* MailReader.swift in Sources */,
 				2394FBD06393251198B9E97E /* MenuBar.swift in Sources */,

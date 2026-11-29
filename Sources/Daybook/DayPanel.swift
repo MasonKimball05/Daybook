@@ -1,8 +1,8 @@
 import DaybookCore
 import SwiftUI
 
-/// The iPad's left column, in place of the standard sidebar: things to glance at
-/// while the tabs do the work. A small month (tap a day to open it), what's next,
+/// The left column on the iPad and the Mac: things to glance at while the tabs
+/// do the work. A small month (tap a day to open it), what's next,
 /// the open time left today, tasks due, and the nearest countdown. Updates each
 /// minute.
 struct DayPanel: View {
@@ -10,6 +10,7 @@ struct DayPanel: View {
     /// A day tapped in the small month.
     let pick: (Date) -> Void
     @State private var month = Date.now
+    @State private var picked = 0
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -28,7 +29,8 @@ struct DayPanel: View {
             }
             .scrollIndicators(.hidden)
         }
-        .background(Color(.secondarySystemBackground))
+        .background(.background.secondary)
+        .sensoryFeedback(.selection, trigger: picked)
     }
 
     // MARK: Month
@@ -67,12 +69,13 @@ struct DayPanel: View {
         .gesture(DragGesture(minimumDistance: 30).onEnded { drag in
             if abs(drag.translation.width) > abs(drag.translation.height) { shift(drag.translation.width < 0 ? 1 : -1) }
         })
+        .sensoryFeedback(.selection, trigger: month)
     }
 
     private func dayButton(_ day: Date, inMonth: Bool, today: Bool) -> some View {
         let next = Calendar.current.date(byAdding: .day, value: 1, to: day)!
         let busy = !store.events(from: day, to: next).filter { !$0.isAllDay }.isEmpty
-        return Button { pick(day) } label: {
+        return Button { picked += 1; pick(day) } label: {
             VStack(spacing: 2) {
                 Text(day.formatted(.dateTime.day()))
                     .font(.callout.weight(today ? .semibold : .regular))
@@ -159,6 +162,7 @@ struct DayPanel: View {
     }
 }
 
+#if os(iOS)
 /// The day panel beside `content` when there's room (the iPad at full or half
 /// width); just `content` on the iPhone and in narrow iPad windows. A view of its
 /// own because the size class is only known inside a view, not in the App.
@@ -181,3 +185,4 @@ struct WithDayPanel<Content: View>: View {
         }
     }
 }
+#endif
