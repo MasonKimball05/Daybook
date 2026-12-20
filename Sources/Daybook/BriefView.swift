@@ -34,6 +34,16 @@ enum Brief {
         }
     }
 
+    /// Deletes saved pages older than 30 days (BriefArchive), to keep the folder
+    /// from growing forever. Runs each time a brief is posted.
+    static func prune(now: Date = .now) {
+        let folder = DailySummary.folder.appending(path: "briefs")
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path())) ?? []
+        for name in BriefArchive.expired(names, now: now) {
+            try? FileManager.default.removeItem(at: folder.appending(path: name))
+        }
+    }
+
     /// Every saved brief, newest first.
     static var past: [Past] {
         let folder = DailySummary.folder.appending(path: "briefs")

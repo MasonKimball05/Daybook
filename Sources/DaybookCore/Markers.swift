@@ -167,3 +167,20 @@ public enum BriefPage {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
+
+/// The saved brief pages on the Mac (briefs/brief-2026-11-28.html, and
+/// week-2026-11-23.html for the week ahead): only the last 30 days are kept.
+public enum BriefArchive {
+    public static let keepDays = 30
+
+    /// The file names, of those given, whose date is more than `keepDays` days
+    /// before today. Names without a date are never picked.
+    public static func expired(_ names: [String], now: Date, keepDays: Int = keepDays, calendar: Calendar = .current) -> [String] {
+        guard let cutoff = calendar.date(byAdding: .day, value: -keepDays, to: calendar.startOfDay(for: now)) else { return [] }
+        let key = BriefNote.dayKey(cutoff, calendar: calendar)
+        return names.filter { name in
+            guard let match = name.wholeMatch(of: /(?:brief|week)-(\d{4}-\d{2}-\d{2})\.html/) else { return false }
+            return String(match.1) < key
+        }
+    }
+}

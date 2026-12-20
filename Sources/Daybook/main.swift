@@ -20,7 +20,10 @@ if CommandLine.arguments.contains("--post-brief") {
         let page = Brief.file
         let written = (try? page.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
         let html = written.map(Calendar.current.isDateInToday) == true ? try? String(contentsOf: page, encoding: .utf8) : nil
-        exit(await store.postBrief(markdown, html: html) ? 0 : 1)
+        let posted = await store.postBrief(markdown, html: html)
+        // Saved pages are kept for 30 days.
+        Brief.prune()
+        exit(posted ? 0 : 1)
     }
     let app = NSApplication.shared
     app.setActivationPolicy(.prohibited)

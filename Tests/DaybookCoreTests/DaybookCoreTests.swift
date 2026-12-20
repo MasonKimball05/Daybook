@@ -259,6 +259,19 @@ func event(_ title: String, _ start: Date, _ end: Date, allDay: Bool = false, ca
     }
 }
 
+@Suite struct BriefArchiveTests {
+    @Test func keepsThirtyDays() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Chicago")!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 8))!
+        let names = ["brief-2026-11-15.html", "brief-2026-11-16.html", "brief-2026-12-16.html",
+                     "week-2026-11-09.html", "week-2026-11-30.html", "brief.html", "notes.txt", "brief-2026-10-07.html"]
+        // 30 days before Dec 16 is Nov 16: that day stays, anything earlier goes.
+        #expect(Set(BriefArchive.expired(names, now: now, calendar: calendar))
+                == ["brief-2026-11-15.html", "week-2026-11-09.html", "brief-2026-10-07.html"])
+    }
+}
+
 @Suite struct BriefMarkdownTests {
     @Test func readsHeadingsListsAndParagraphs() {
         let text = """
